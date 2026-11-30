@@ -119,6 +119,14 @@ const BYPASS_EXCEPTIONS: { selector: string; why: string }[] = [
       'that "Label is used by no other DS component" stopped being true at that release. ' +
       'Figma\'s `Input` (`191:11583`) draws the label as a `Label` instance.',
   },
+  {
+    selector: '.mvp-steward__body',
+    why:
+      'the Monarch Steward\'s answers (Gate 116) — "Current Allocation:", its figure, ' +
+      '"Exploration ideas" and the search groups\' names are `Label` instances in Figma ' +
+      '(`1266:14412`, `1266:14411`): labels inside a chat bubble, not section headings, and ' +
+      '`SectionHeader` (a page-level heading with a trailing link) cannot serve them.',
+  },
 ]
 
 /**

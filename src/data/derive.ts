@@ -11,7 +11,9 @@ import { formatDay, formatDayMonthYear, formatMonthYear, formatMyr, formatPeriod
 import { TRANSACTION_CATEGORIES, TRANSACTIONS } from './transactions'
 import {
   ACADEMY_LEVELS,
+  ACADEMY_TILES,
   ESSENTIAL_TASKS,
+  type AcademyDestination,
   type AcademyCategorised,
   type AcademyChipId,
   type AcademyLevel,
@@ -24,6 +26,15 @@ import { CRYPTO_UNIT_PRICES } from './accounts'
 import { CRYPTO_NETWORKS, FEE_TIER_LABELS, type FeeTier } from './cryptoNetworks'
 // Gate 106: the reference presets and the note's cap (a data-only module).
 import { OTHER_DETAILS_MAX, REFERENCE_OPTIONS } from './newRecipientOptions'
+// Gate 116: the Steward's keyword table and limits (a data-only module).
+import {
+  STEWARD_PHRASES,
+  STEWARD_RULES,
+  STEWARD_SEARCH_LIMIT,
+  STEWARD_SEARCH_MIN,
+  STEWARD_SYNONYMS,
+  type StewardIntent,
+} from './steward'
 import type {
   Amount,
   Bank,
@@ -3277,4 +3288,523 @@ export function filterAcademyTileGroups(groups: AcademyTileGroup[], query: strin
     items in it, so an item with no topic shows under "All" alone. */
 export function filterAcademyCategory<T extends AcademyCategorised>(items: T[], chip: AcademyChipId): T[] {
   return chip === 'all' ? items : items.filter((i) => i.category === chip)
+}
+// ═══════════════════════════════════════════ Flow 3: Monarch Steward (Gate 116)
+//
+// Every figure the Steward states. Pure functions of the user's own records; no
+// clock is read (the anchor is the newest ledger row — Decision 65 = E), nothing
+// is stored (Decision 66 = H), and every sum is taken in whole sen.
+
+/** A purchase-shaped outflow: a payment out of an account. The set every
+ *  spending answer reads. A transfer (a goal contribution, a send to a person,
+ *  a crypto move) is not spending, and neither is a refund (income). */
+function isSpend(t: Transaction): boolean {
+  return t.kind === 'payment' && t.amount < 0
+}
+
+/** `'YYYY-MM-DD'` of the newest ledger row — the Steward's "today" (Decision 65
+ *  = E, the same extremum `ledgerNow` measures the date chips from). Read as
+ *  the first ten characters, so no timezone can move the day. `null` on an empty
+ *  ledger. */
+export function stewardAnchorDay(transactions: Transaction[]): string | null {
+  let newest = ''
+  for (const t of transactions) if (t.occurredAt > newest) newest = t.occurredAt
+  return newest === '' ? null : newest.slice(0, 10)
+}
+
+function dayParts(isoDay: string): [number, number, number] {
+  const [y, m, d] = isoDay.split('-').map(Number)
+  return [y, m, d]
+}
+
+function isoDayOf(y: number, m: number, d: number): string {
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
+}
+
+/** The day `n` days before `isoDay` (local calendar arithmetic, no zone). */
+function daysBefore(isoDay: string, n: number): string {
+  const [y, m, d] = dayParts(isoDay)
+  const date = new Date(y, m - 1, d - n)
+  return isoDayOf(date.getFullYear(), date.getMonth() + 1, date.getDate())
+}
+
+function spendSenIn(transactions: Transaction[], from: string, to: string): Map<TransactionCategoryId, number> {
+  const byCategory = new Map<TransactionCategoryId, number>()
+  for (const t of transactions) {
+    if (!isSpend(t)) continue
+    const day = t.occurredAt.slice(0, 10)
+    if (day < from || day > to) continue
+    byCategory.set(t.category, (byCategory.get(t.category) ?? 0) - toSen(t.amount))
+  }
+  return byCategory
+}
+
+function totalSen(byCategory: Map<TransactionCategoryId, number>): number {
+  let total = 0
+  for (const sen of byCategory.values()) total += sen
+  return total
+}
+
+const categoryOrder = (id: TransactionCategoryId) =>
+  TRANSACTION_CATEGORIES.findIndex((c) => c.id === id)
+
+export interface SpendWindow {
+  /** `'YYYY-MM-DD'`, inclusive. */
+  from: string
+  to: string
+  spent: Amount
+}
+
+export interface CategoryChange {
+  category: TransactionCategoryId
+  current: Amount
+  previous: Amount
+  /** `current − previous`; positive means more was spent. */
+  delta: Amount
+  /** `delta / previous` as a percentage; `null` when nothing was spent before. */
+  pct: number | null
+}
+
+export interface SpendingComparison {
+  current: SpendWindow
+  previous: SpendWindow
+  /** Change in total spending, percent of the previous window; `null` when the
+   *  previous window has no spending (there is nothing to compare against). */
+  pct: number | null
+  direction: 'more' | 'less' | 'same'
+  /** Every category spent in either window, the largest increase first; ties
+   *  in `TRANSACTION_CATEGORIES` order. */
+  categories: CategoryChange[]
+}
+
+/**
+ * "Am I spending more than last month?" — Decision 65 = E.
+ *
+ * MATCHING DAYS, ANCHORED ON THE NEWEST LEDGER ROW. The current window is the
+ * 1st of the anchor's month to the anchor day; the previous window is the same
+ * days of the month before, ending on that month's last day when it is shorter
+ * (31 March compares 1–31 March with 1–28 February, and says so). Comparing a
+ * partial month with a whole one would overstate the drop, so it never does.
+ * The answer names both ranges.
+ */
+export function spendingComparison(transactions: Transaction[]): SpendingComparison | null {
+  const anchor = stewardAnchorDay(transactions)
+  if (anchor === null) return null
+  const [y, m, d] = dayParts(anchor)
+  const py = m === 1 ? y - 1 : y
+  const pm = m === 1 ? 12 : m - 1
+  const current = { from: isoDayOf(y, m, 1), to: anchor }
+  const previous = { from: isoDayOf(py, pm, 1), to: isoDayOf(py, pm, Math.min(d, daysInMonth(new Date(py, pm - 1, 1)))) }
+  const now = spendSenIn(transactions, current.from, current.to)
+  const before = spendSenIn(transactions, previous.from, previous.to)
+  const nowSen = totalSen(now)
+  const beforeSen = totalSen(before)
+
+  const ids = new Set<TransactionCategoryId>([...now.keys(), ...before.keys()])
+  const categories = [...ids]
+    .map((category) => {
+      const c = now.get(category) ?? 0
+      const p = before.get(category) ?? 0
+      return {
+        category,
+        current: c / 100,
+        previous: p / 100,
+        delta: (c - p) / 100,
+        pct: p > 0 ? ((c - p) * 100) / p : null,
+      }
+    })
+    .sort((a, b) => b.delta - a.delta || categoryOrder(a.category) - categoryOrder(b.category))
+
+  return {
+    current: { ...current, spent: nowSen / 100 },
+    previous: { ...previous, spent: beforeSen / 100 },
+    pct: beforeSen > 0 ? ((nowSen - beforeSen) * 100) / beforeSen : null,
+    direction: nowSen > beforeSen ? 'more' : nowSen < beforeSen ? 'less' : 'same',
+    categories,
+  }
+}
+
+export interface CategorySpend {
+  category: TransactionCategoryId
+  spent: Amount
+  /** Percent of the window's total. */
+  share: number
+}
+
+export interface WindowSpending {
+  window: SpendWindow
+  /** Largest first; ties in `TRANSACTION_CATEGORIES` order. Empty when nothing
+   *  was spent. */
+  categories: CategorySpend[]
+}
+
+/**
+ * "Where did most of my money go this week?" — the 7 days ENDING on the newest
+ * ledger day (Decision 65 = E), every category spent in them, largest first.
+ */
+export function topCategoryInWindow(transactions: Transaction[]): WindowSpending | null {
+  const anchor = stewardAnchorDay(transactions)
+  if (anchor === null) return null
+  const from = daysBefore(anchor, 6)
+  const spend = spendSenIn(transactions, from, anchor)
+  const total = totalSen(spend)
+  const categories = [...spend.entries()]
+    .map(([category, sen]) => ({ category, spent: sen / 100, share: total > 0 ? (sen * 100) / total : 0 }))
+    .sort((a, b) => b.spent - a.spent || categoryOrder(a.category) - categoryOrder(b.category))
+  return { window: { from, to: anchor, spent: total / 100 }, categories }
+}
+
+export interface BudgetSummaryRow {
+  id: string
+  name: string
+  from: string
+  to: string
+  limit: Amount
+  spent: Amount
+  available: Amount
+  percentLeft: number
+}
+
+/**
+ * "How is my budget looking so far?" — every budget, through the same
+ * `budgetSpent` / `budgetAvailable` / `budgetPercentLeft` the Budget tab shows,
+ * so the two can never disagree. Each row carries its own period: the seeded
+ * budgets run 30 Aug – 20 Sept 2025, and the answer names that period rather
+ * than presenting a past budget as current (R116-8).
+ */
+export function budgetSummary(budgets: Budget[], transactions: Transaction[]): BudgetSummaryRow[] {
+  return budgets.map((b) => ({
+    id: b.id,
+    name: b.name,
+    from: b.from,
+    to: b.to,
+    limit: b.limit,
+    spent: budgetSpent(b, transactions),
+    available: budgetAvailable(b, transactions),
+    percentLeft: budgetPercentLeft(b, transactions),
+  }))
+}
+
+/** How "this rate" was decided for a goal (R116-5). */
+export type SavingRate =
+  | { source: 'auto-save'; monthly: Amount }
+  | { source: 'average'; monthly: Amount; firstMonth: string; lastMonth: string }
+  | { source: 'none'; firstMonth: string; lastMonth: string }
+
+export interface GoalProjection {
+  goalId: string
+  name: string
+  targetAmount: Amount
+  savedAmount: Amount
+  targetDate: string
+  /** `target − saved`, never negative. */
+  remaining: Amount
+  rate: SavingRate
+  /** The extra monthly amount this projection adds (Q5); 0 otherwise. */
+  extra: Amount
+  /** Whole months from the anchor's month to the target's month. */
+  monthsToTarget: number
+  /** Months the rate needs, rounded UP; `0` when the goal is reached; `null`
+   *  when there is no rate (no projection is made). */
+  monthsNeeded: number | null
+  /** `null` with no rate. */
+  onTrack: boolean | null
+}
+
+/** `'YYYY-MM'` keys of the three whole months before the anchor's month. */
+function threeMonthsBefore(anchor: string): string[] {
+  const [y, m] = dayParts(anchor)
+  return [3, 2, 1].map((back) => {
+    const date = new Date(y, m - 1 - back, 1)
+    return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`
+  })
+}
+
+/**
+ * "Will I reach my savings goal at this rate?" — R116-5.
+ *
+ * "THIS RATE" IS THE GOAL'S STORED AUTO-SAVE AMOUNT WHEN AUTO-SAVE IS ON.
+ * Otherwise it is the average monthly contribution over the three whole months
+ * before the anchor month (June – August 2026 on the seed): the magnitudes of
+ * the ledger rows that carry this `goalId`, summed in sen, divided by three.
+ * With no contribution in that window there is no rate, the answer says so,
+ * and no projection is made — inventing one would be a guess.
+ *
+ * `extra` (Q5) is added to the rate when there is one. With no rate, Q5 still
+ * shows the arithmetic of the extra amount alone, and says the base is nil.
+ */
+export function goalProjection(goal: Goal, transactions: Transaction[], extra: Amount = 0): GoalProjection {
+  const anchor = stewardAnchorDay(transactions) ?? goal.targetDate
+  const months = threeMonthsBefore(anchor)
+  let rate: SavingRate
+  if (goal.autoSave.isEnabled) {
+    rate = { source: 'auto-save', monthly: goal.autoSave.amount }
+  } else {
+    const sen = transactions
+      .filter((t) => t.goalId === goal.id && t.amount < 0 && months.includes(t.occurredAt.slice(0, 7)))
+      .reduce((total, t) => total - toSen(t.amount), 0)
+    rate =
+      sen > 0
+        ? { source: 'average', monthly: Math.round(sen / 3) / 100, firstMonth: months[0], lastMonth: months[2] }
+        : { source: 'none', firstMonth: months[0], lastMonth: months[2] }
+  }
+  const remainingSen = Math.max(0, toSen(goal.targetAmount) - toSen(goal.savedAmount))
+  const [ay, am] = dayParts(anchor)
+  const [ty, tm] = dayParts(goal.targetDate)
+  const monthsToTarget = Math.max(0, (ty - ay) * 12 + (tm - am))
+  const rateSen = (rate.source === 'none' ? 0 : toSen(rate.monthly)) + toSen(extra)
+  const monthsNeeded = remainingSen === 0 ? 0 : rateSen > 0 ? Math.ceil(remainingSen / rateSen) : null
+  return {
+    goalId: goal.id,
+    name: goal.name,
+    targetAmount: goal.targetAmount,
+    savedAmount: goal.savedAmount,
+    targetDate: goal.targetDate,
+    remaining: remainingSen / 100,
+    rate,
+    extra,
+    monthsToTarget,
+    monthsNeeded,
+    onTrack: monthsNeeded === null ? null : monthsNeeded <= monthsToTarget,
+  }
+}
+
+/** Q5: the same projection with `extra` ringgit a month added to the rate. An
+ *  illustration of arithmetic, labelled as one — never a recommendation. */
+export function projectionWithExtra(goal: Goal, transactions: Transaction[], extra: Amount): GoalProjection {
+  return goalProjection(goal, transactions, extra)
+}
+
+export type AllocationGroupId =
+  | 'fixed-deposit'
+  | 'stocks'
+  | 'crypto'
+  | 'unit-trust'
+  | 'cash'
+  | 'prs'
+  | 'gold'
+  | 'goals'
+
+export interface AllocationSlice {
+  id: AllocationGroupId
+  label: string
+  value: Amount
+  /** Percent of the total. */
+  share: number
+}
+
+export interface Allocation {
+  total: Amount
+  /** Figma's order (Fixed Deposit, Stocks, Crypto Wallets, Unit Trust, Cash,
+   *  PRS, Gold), then Savings Goals; a slice worth nothing is left out. */
+  slices: AllocationSlice[]
+}
+
+const ALLOCATION_ORDER: { id: AllocationGroupId; label: string }[] = [
+  { id: 'fixed-deposit', label: 'Fixed Deposit' },
+  { id: 'stocks', label: 'Stocks' },
+  { id: 'crypto', label: 'Crypto Wallets' },
+  { id: 'unit-trust', label: 'Unit Trust' },
+  { id: 'cash', label: 'Cash' },
+  { id: 'prs', label: 'PRS' },
+  { id: 'gold', label: 'Gold' },
+  { id: 'goals', label: 'Savings Goals' },
+]
+
+function allocationGroupOf(holding: Holding): AllocationGroupId {
+  switch (holding.type) {
+    case 'fixed-deposit':
+      return 'fixed-deposit'
+    case 'bank':
+    case 'joint':
+      return 'cash'
+    case 'stocks':
+      return 'stocks'
+    case 'unit-trust':
+      return 'unit-trust'
+    case 'prs':
+      return 'prs'
+    case 'gold':
+      return 'gold'
+    case 'crypto-wallet':
+      return 'crypto'
+  }
+}
+
+/**
+ * The refusal's "Current Allocation" (Figma `1266:14412`) — the user's real
+ * holdings by kind, through the same `holdingValue` and `goalsTotal` that make
+ * up net worth, so `total` IS the net-worth figure. The drawn RM 449,958.84 and
+ * its seven shares are stale and are never copied.
+ */
+export function allocation(holdings: Holding[], cryptoHoldings: CryptoHolding[], goals: Goal[]): Allocation {
+  const sen = new Map<AllocationGroupId, number>()
+  for (const h of holdings) {
+    const id = allocationGroupOf(h)
+    sen.set(id, (sen.get(id) ?? 0) + toSen(holdingValue(h, cryptoHoldings)))
+  }
+  sen.set('goals', toSen(goalsTotal(goals)))
+  const totalSenValue = [...sen.values()].reduce((a, b) => a + b, 0)
+  const slices = ALLOCATION_ORDER.filter(({ id }) => (sen.get(id) ?? 0) > 0).map(({ id, label }) => ({
+    id,
+    label,
+    value: (sen.get(id) ?? 0) / 100,
+    share: totalSenValue > 0 ? ((sen.get(id) ?? 0) * 100) / totalSenValue : 0,
+  }))
+  return { total: totalSenValue / 100, slices }
+}
+
+export interface SearchTransactionHit {
+  merchant: string
+  /** The newest row for this merchant — what the result opens. */
+  latest: Transaction
+  count: number
+}
+export interface SearchTokenHit {
+  holding: CryptoHolding
+}
+export interface InvestmentLineRef {
+  /** The holding the line belongs to — what the result opens. */
+  holdingId: string
+  id: string
+  name: string
+  symbol?: string
+  valueMyr: Amount
+  changePct: number
+}
+export interface SearchStockHit {
+  line: InvestmentLineRef
+}
+export interface SearchHelpHit {
+  id: string
+  label: string
+  destination: AcademyDestination | null
+}
+export interface StewardSearchResults {
+  transactions: SearchTransactionHit[]
+  crypto: SearchTokenHit[]
+  stocks: SearchStockHit[]
+  help: SearchHelpHit[]
+}
+
+/** Lower case, with every run of characters that is not a letter or a digit
+ *  turned into one space, trimmed; apostrophes are dropped first, so
+ *  "Lotus's" reads "lotuss" and "I’m" reads "im". Shared by search and the
+ *  matcher. */
+function plainText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim()
+}
+
+/** True when any WORD of `text` starts with `query` (or the whole text does).
+ *  "bi" finds "Aeon Big", "Bio Lab Laboratories" and "Bitcoin", and not
+ *  "Mobile". */
+function wordPrefix(text: string, query: string): boolean {
+  const plain = plainText(text)
+  if (plain.startsWith(query)) return true
+  return plain.split(' ').some((word) => word.startsWith(query))
+}
+
+/**
+ * Typed text no question matched: search the user's OWN records (Decision 64,
+ * Figma `1266:14411`) — ledger merchants, held tokens, held stocks, and the
+ * Academy's App Guide topics. ONLY WHAT REALLY EXISTS: the drawn BNB, Bilibili,
+ * Biogen and "Big Pharmacy" are not in the data, so they can never appear; a
+ * token with a zero quantity is not held and is left out. Each group is capped
+ * at `STEWARD_SEARCH_LIMIT`. A query shorter than `STEWARD_SEARCH_MIN` searches
+ * nothing.
+ */
+export function searchAll(
+  query: string,
+  data: { transactions: Transaction[]; cryptoHoldings: CryptoHolding[]; holdings: Holding[] },
+): StewardSearchResults {
+  const q = plainText(query)
+  const empty: StewardSearchResults = { transactions: [], crypto: [], stocks: [], help: [] }
+  if (q.length < STEWARD_SEARCH_MIN) return empty
+
+  const byMerchant = new Map<string, SearchTransactionHit>()
+  for (const t of data.transactions) {
+    if (!wordPrefix(t.merchant, q)) continue
+    const hit = byMerchant.get(t.merchant)
+    if (!hit) byMerchant.set(t.merchant, { merchant: t.merchant, latest: t, count: 1 })
+    else {
+      hit.count += 1
+      if (t.occurredAt > hit.latest.occurredAt) hit.latest = t
+    }
+  }
+  const transactions = [...byMerchant.values()]
+    .sort((a, b) => (a.latest.occurredAt < b.latest.occurredAt ? 1 : a.latest.occurredAt > b.latest.occurredAt ? -1 : 0))
+    .slice(0, STEWARD_SEARCH_LIMIT)
+
+  const crypto = data.cryptoHoldings
+    .filter((h) => h.quantity > 0 && (wordPrefix(h.name, q) || wordPrefix(h.symbol, q)))
+    .slice(0, STEWARD_SEARCH_LIMIT)
+    .map((holding) => ({ holding }))
+
+  const stocks: SearchStockHit[] = []
+  for (const h of data.holdings) {
+    if (h.type !== 'stocks') continue
+    for (const line of h.lines) {
+      if (wordPrefix(line.name, q) || (line.symbol !== undefined && wordPrefix(line.symbol, q))) {
+        stocks.push({ line: { holdingId: h.id, ...line } })
+      }
+    }
+  }
+
+  const help = ACADEMY_TILES.filter((tile) => wordPrefix(tile.label, q))
+    .slice(0, STEWARD_SEARCH_LIMIT)
+    .map((tile) => ({ id: tile.id, label: tile.label, destination: tile.destination }))
+
+  return { transactions, crypto, stocks: stocks.slice(0, STEWARD_SEARCH_LIMIT), help }
+}
+
+/** True when a search found nothing in any group. */
+export function searchIsEmpty(results: StewardSearchResults): boolean {
+  return (
+    results.transactions.length === 0 &&
+    results.crypto.length === 0 &&
+    results.stocks.length === 0 &&
+    results.help.length === 0
+  )
+}
+
+/** The matcher's tokens: plain text, simple plurals removed, synonyms mapped. */
+export function normaliseQuery(text: string): string[] {
+  const plain = plainText(text)
+  if (plain === '') return []
+  return plain.split(' ').map((word) => {
+    const synonym = STEWARD_SYNONYMS[word]
+    if (synonym !== undefined) return synonym
+    const singular =
+      word.length >= 5 && word.endsWith('s') && !/(ss|us|is)$/.test(word) ? word.slice(0, -1) : word
+    return STEWARD_SYNONYMS[singular] ?? singular
+  })
+}
+
+/**
+ * Typed text -> one of the Steward's questions, or `null` (Decision 64 = B).
+ *
+ * DETERMINISTIC AND HONEST: fixed phrases and fixed keyword rules tried in
+ * order (`STEWARD_RULES`, then `STEWARD_PHRASES`). It does not guess. A miss is
+ * not an error — it falls through to search, and then to the fallback that
+ * lists what can be asked. The investment wording is checked FIRST, so a
+ * question about investing is never answered as a savings or spending question.
+ */
+export function matchIntent(text: string): StewardIntent | null {
+  const plain = ` ${plainText(text)} `
+  if (plain.trim() === '') return null
+  const investPhrase = STEWARD_PHRASES.find((p) => p.intent === 'investment-advice')
+  if (investPhrase && plain.includes(` ${investPhrase.phrase} `)) return 'investment-advice'
+  const tokens = normaliseQuery(text)
+  for (const rule of STEWARD_RULES) {
+    if (rule.none?.some((w) => tokens.includes(w))) continue
+    if (rule.all.every((group) => group.some((w) => tokens.includes(w)))) return rule.intent
+  }
+  for (const { intent, phrase } of STEWARD_PHRASES) {
+    if (plain.includes(` ${phrase} `)) return intent
+  }
+  return null
 }

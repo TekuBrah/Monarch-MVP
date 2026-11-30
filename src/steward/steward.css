@@ -1,0 +1,283 @@
+/* ─────────────────────────────────────────────────────────────────────────────
+   THE MONARCH STEWARD SHEET — Gate 116. Layout only: every surface, border and
+   type face is a DS token or a DS typography class. Spacing is Figma's, read on
+   1266:14409 (welcome), 1266:14410 (an answer), 1266:14412 (the refusal) and
+   1266:14411 (search); the undrawn answers take 1266:14410's.
+   ───────────────────────────────────────────────────────────────────────────── */
+
+/* One block holding the welcome and the thread, so an empty thread (the live
+   region, always rendered) adds no gap of the sheet content's own 16px. */
+.mvp-steward__body {
+  display: block;
+}
+
+.mvp-steward__body p,
+.mvp-steward__body h3 {
+  margin: 0;
+}
+
+/* ── The welcome (1266:14409): content pt 48; intro → groups 36 ────────────── */
+.mvp-steward__welcome {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-900); /* 36 */
+  padding-top: var(--brand-scale-1100); /* 48 */
+}
+
+.mvp-steward__intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8 — Figma's h4 → h5 gap; the disclosure takes the same */
+}
+
+.mvp-steward__greeting {
+  color: var(--mapped-text-default-default);
+}
+
+.mvp-steward__subtitle,
+.mvp-steward__disclosure,
+.mvp-steward__sub,
+.mvp-steward__note,
+.mvp-steward__adviser,
+.mvp-steward__list-subtitle,
+.mvp-steward__legend-name,
+.mvp-steward__legend-dot {
+  color: var(--mapped-text-subtle-default);
+}
+
+.mvp-steward__groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-600); /* 24 */
+}
+
+.mvp-steward__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-250); /* 10 */
+}
+
+.mvp-steward__group-label {
+  color: var(--mapped-text-default-default);
+}
+
+.mvp-steward__chips {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8 */
+}
+
+/* ── The thread (1266:14410): content pt 32; within a turn 16; received 8 ──── */
+.mvp-steward__thread:not(:empty) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-800); /* 32 between turns — undrawn (R116-12) */
+  padding-top: var(--brand-scale-800); /* 32 */
+}
+
+.mvp-steward__turn {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-400); /* 16 */
+}
+
+.mvp-steward__received {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8 */
+}
+
+.mvp-steward__follow-ups {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--brand-scale-200); /* 8 */
+}
+
+.mvp-steward__fallback-chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--brand-scale-200);
+}
+
+/* The refusal and search bubbles space their parts 16 apart (R115-9: a
+   consumer needing 16 wraps its children). */
+.mvp-steward__stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-400); /* 16 */
+}
+
+/* ── The inner card (1266:14410 / 14412): surface/page, radius md, padding 8 ─ */
+.mvp-steward__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-400); /* 16 */
+  padding: var(--brand-scale-200); /* 8 */
+  border-radius: var(--brand-scale-200); /* 8 */
+  background: var(--mapped-surface-page);
+}
+
+.mvp-steward__card--dense {
+  gap: var(--brand-scale-200); /* 8 */
+}
+
+/* ── A row (Figma's detached list/chart legend) ───────────────────────────── */
+.mvp-steward__row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-scale-200); /* 8 — mark to text */
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+}
+
+button.mvp-steward__row {
+  cursor: pointer;
+}
+
+.mvp-steward__row--tile {
+  padding: var(--brand-scale-100) var(--brand-scale-200); /* 4 / 8 */
+  border-radius: var(--brand-scale-100); /* 4 = border-radius/sm */
+  background: var(--mapped-surface-elevation-default);
+}
+
+.mvp-steward__row-mark {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.mvp-steward__row-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mvp-steward__row-title,
+.mvp-steward__row-amount {
+  color: var(--mapped-text-default-default);
+}
+
+.mvp-steward__row-trailing {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  margin-left: var(--brand-scale-100); /* 4 — with the 8 gap, Figma's 12 */
+  text-align: right;
+}
+
+.mvp-steward__sub {
+  font: inherit;
+}
+
+.mvp-steward__delta--up {
+  color: var(--mapped-text-success-default-hover);
+}
+
+.mvp-steward__delta--down {
+  color: var(--mapped-text-error-default);
+}
+
+.mvp-steward__delta--flat {
+  color: var(--mapped-text-subtle-default);
+}
+
+/* ── The refusal's allocation (1266:14412) ────────────────────────────────── */
+.mvp-steward__allocation-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--brand-scale-50); /* 2 */
+}
+
+/* Figma's donut box is 100; the nearest ramp step is 96, so the box is 4px
+   smaller than drawn rather than a literal (R116-13). */
+.mvp-steward__donut {
+  align-self: center;
+  width: var(--brand-scale-1500); /* 96 */
+  height: var(--brand-scale-1500);
+  padding: var(--brand-scale-100) 0; /* 4 */
+}
+
+.mvp-steward__legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8 */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mvp-steward__legend-row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-scale-100); /* 4 */
+}
+
+.mvp-steward__legend-value {
+  margin-left: auto;
+  color: var(--mapped-text-default-default);
+}
+
+/* ── Idea and help rows (Figma's detached Item/list) ──────────────────────── */
+.mvp-steward__ideas,
+.mvp-steward__search-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-200); /* 8 */
+}
+
+.mvp-steward__list-row {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-scale-400); /* 16 */
+  width: 100%;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--brand-scale-200); /* 8 */
+  border: var(--brand-scale-25) solid var(--mapped-border-default);
+  border-radius: var(--brand-scale-100); /* 4 = border-radius/sm */
+  background: var(--mapped-surface-page);
+  font: inherit;
+  color: var(--mapped-icon-subtle-default);
+  text-align: left;
+  cursor: pointer;
+}
+
+.mvp-steward__list-text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.mvp-steward__list-title {
+  color: var(--mapped-text-default-default);
+}
+
+.mvp-steward__list-row--link,
+.mvp-steward__list-row--link .mvp-steward__list-title {
+  color: var(--mapped-text-primary-default);
+}
+
+/* ── The composer (Figma's Input + icon / button, gap 8) ──────────────────── */
+.mvp-steward__composer {
+  display: flex;
+  align-items: center;
+  gap: var(--brand-scale-200); /* 8 */
+  margin: 0;
+}
+
+.mvp-steward__composer > .mn-field {
+  flex: 1 1 auto;
+  min-width: 0;
+}

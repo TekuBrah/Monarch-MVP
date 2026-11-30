@@ -6,9 +6,10 @@ import { NoResults } from '../../components/NoResults'
 import { SectionHeader } from '../../components/SectionHeader'
 import { TransactionMark } from '../../components/TransactionMark'
 import { useAccounts } from '../../accounts/AccountsProvider'
+import { useScreenTab } from '../../shell/screenTab'
 import { filterRecipients, listPresence, recentRecipients, recipientAccountLine } from '../../data/derive'
 import { CryptoRecipientList } from './CryptoRecipientList'
-import { requestedTransferTab } from './transferTabs'
+import { TRANSFER_TAB_STATE_KEY, requestedTransferTab } from './transferTabs'
 import './transfer.css'
 
 const TABS: TabItem[] = [
@@ -29,6 +30,8 @@ export function TransferScreen() {
   const [selected, setSelected] = useState<string>(
     () => requestedTransferTab(location.state, TAB_IDS) ?? 'bank',
   )
+  // An entry that names a tab keeps naming the one in force (`screenTab.ts`).
+  useScreenTab(TRANSFER_TAB_STATE_KEY, selected)
   const [search, setSearch] = useState('')
   const { transactions, recipients } = useAccounts()
   // Gate 93 (DESIGN D10): whoever was sent to most recently comes first. Until
@@ -38,8 +41,13 @@ export function TransferScreen() {
   const visible = recentRecipients(filterRecipients(recipients, search), transactions)
   const presence = listPresence(recipients.length, visible.length)
 
+  // Opened directly, Back replaces itself with Home rather than leaving the app.
+  // Read from the history INDEX, not `location.key`: the app's first entry can
+  // be rewritten into this picker (a crypto tap, a redirect from another
+  // transfer screen), which gives it a new key while it is still the first one.
   const back = () => {
-    if (location.key === 'default') navigate('/', { replace: true })
+    const index = (window.history.state as { idx?: number } | null)?.idx ?? 0
+    if (index === 0) navigate('/', { replace: true })
     else navigate(-1)
   }
 

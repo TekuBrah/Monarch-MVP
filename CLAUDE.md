@@ -21323,3 +21323,254 @@ Gate 114's strings and `PROFILE`; route-change focus (Gate 115); G62, G67, G75 (
 picker component (R112-4); R10 (closed, R112-5); R11 (hygiene); any DS file.
 
 **Next free: section `2bd`, gap `G91`, Teku decision 64.**
+
+## Flow 3 — the Monarch Steward, and the DS v2.18.0 re-pin (Gate 116)
+
+The pin moved `v2.17.0` (`17972f28…`) -> **`v2.18.0`** (`21d60136e2f0c75bb7c2567bbce696ac02bf0321`), installed by name.
+There are no MVP Gates 114 or 115: Gate 114 was the Flow 3 investigation (Phase A only, no commit;
+`D:\Claude\_handoffs\gate114-phaseA\`) and DS Gate 115 shipped v2.18.0 (`OverlayHeader tone="ai"`, `Sheet headerTone` /
+`headerTitleLeading`, `PromptChip`, `ChatBubble`, three mapped tints). **The re-pin alone moved 0 baselines** (1903
+passed, 592 byte-identical, digest `c86ebe63…32ef6`). **|WALK| 148 -> 158, `ROUTES` 38 -> 37, `OVERLAY_STATES` 89 -> 100,
+`STORE_STATES` 12; baselines 592 -> 632 (44 added, 4 deleted, 0 changed); tests 1903 -> 2014 in 57 files.** No schema
+change (stays 6), no stored field, no `seedFingerprint` change: no tester is reset. Phase A (Opus) built and measured it
+in a census (`D:\Claude\_handoffs\gate116-phaseA\`), and Phase A2 applied the review thread's 28 Nov rulings on its
+forks there (R116-14 … R116-18; `gate116-phaseA2\`). **Teku does every git write.** Register `2bd` carries the
+decisions, R113-1…4, the R116 rulings, G91–G96 and the contrast-wording correction. **Kept as built by those rulings:**
+the year-less ranges, the empty reopen after a reload, follow-ups on the latest turn only, "View my transactions" adding
+no bubble, the seed, one search row per merchant, 32px between turns, R116-7 and R116-9 … R116-13, and the DS-owned donut
+size, legend dots and legend colours (DS-round findings, not overridden).
+
+**THE LOCKED CONSTRAINT: no model, no backend, no API key, nothing that costs per use, no network call, no "AI" in any
+label.** Every answer is a deterministic derivation over the user's own records, or fixed honest copy.
+
+### The surface — a sheet, not a route (Decision 67 = J)
+
+- **The FAB is an action.** On `/`, `/finance`, `/more` and `/academy` (R116-4) it pushes the SAME path with
+  `{ steward: true }` added to the entry's state (`stewardHistory.ts`, the Gate 93 review-entry shape). ✕, the scrim and
+  device Back all `navigate(-1)`. Its accessible name is **"Open Monarch Steward"** (Decision 68). On close the DS
+  `Sheet` returns focus to the FAB; `steward.spec.ts` B2 holds it over 400 ms (R92-24).
+- **`/steward` is gone** — out of `App.tsx` and `chrome.ts`; its 4 baselines deleted. `ComingSoon` no longer renders
+  there (the `FinanceScreen.tsx:144` comment saying it does is stale, and was stale for `/transfer` since Gate 92).
+- **A destination REPLACES the sheet's entry**, so Back from it lands on the screen the sheet was opened over. **A
+  same-route destination** (the FAB shows on `/finance` and `/academy`) carries a fresh `stewardVisit` number, and
+  `AppShell` keys its `Outlet` `Fragment` on it, so the route remounts and its tab initialiser reads the requested tab
+  (R116-10). The key changes for nothing else.
+- **An undrawn destination** (a help topic with no screen) goes back first, then raises the shell's "Coming soon."
+  (R116-7).
+- **The Academy tab handover** R109-7 deferred: the Wealth Wisdom row passes `{ academyTab: 'wealth-wisdom' }` and
+  `AcademyScreen`'s lazy initialiser reads it through `requestedAcademyTab` (R116-11). The literal default stays in the
+  initialiser because the harness parses it.
+
+### The sheet — `src/steward/StewardSheet.tsx`, `steward.css`
+
+- **Header (Decision 74 = AB):** DS `Sheet headerTone="ai"`, `logo_monarch` in `headerTitleLeading`, title "Monarch
+  Steward", centred (Figma draws it left; overridden). The gradient is `InlineMessage tone="ai"`'s (DS Gate 115).
+- **Welcome (shown while the thread is empty, R116-9):** "Hi, I’m your Steward" (h4), the subtitle (h5), Decision 69's
+  disclosure (caption, subtle), and two groups of tinted `PromptChip sizing="fill"`: "Want a quick overview?" (blue: Q1–Q3)
+  and "Planning ahead?" (green: Q4, Q5). Spacing is `1266:14409`'s: 48 top, 36 intro -> groups, 24 between groups, 10
+  label -> chips, 8 between chips.
+- **Thread:** `role="log"`, `aria-live="polite"`, named "Conversation with Monarch Steward" (R116-2). Each turn is a sent
+  `ChatBubble` (the chip's or the typed text) and received bubbles; 32 between turns (R116-12, undrawn), 16 within a turn,
+  8 between received bubbles (`1266:14410`). **Follow-up chips are outline `PromptChip`s and show on the latest turn only**
+  (R116-9). After a send the content scrolls so the new turn starts at the thread's top padding, and focus returns to the
+  composer input (`preventScroll`).
+- **Composer:** a DS `Field` ("Message Monarch Steward", placeholder "Ask about spending, or search" — Decision 71's
+  meaning, R116-16's words)
+  and a tertiary send `IconButton` ("Send", disabled when the field is empty). No mic. A `<form>`, so Enter sends.
+- **The placeholder is shortened to fit (R116-16).** Measured in the census at DPR 2: the composer input's content box is
+  **267px at 375** (the field 293) and **322px at 430**. Decision 71's "Ask about your spending, or search" is **281.66px**
+  and clipped at 375; **"Ask about spending, or search" is 241.92px** and fits, so it ships ("Ask a question, or search",
+  199.23px, was the third choice). `steward.spec.ts` B13 holds that it fits at 375.
+- **A figure or a date never breaks across a line.** The sheet prints money and dates through `money`, `signedMoney`,
+  `day` and `period`, which swap the spaces inside "RM 686.09" or "12 Sept" for non-breaking ones; a range may still break
+  at its " - ". Found by opening the first mint (at 430 "RM" fell to the line above "686.09"). `textContent` reads the
+  same once whitespace is normalised, which is how `toHaveText` compares.
+- **The "Open Budgets" link names its route (R116-18):** `href="/finance"`, with the click handled in-app
+  (`preventDefault` then the replacing navigation, so the Budget tab state travels). It is the Steward's only `Link`:
+  the idea, help and search rows are buttons. Without an `href` prop the DS `Link` renders `href="#"` (its default),
+  so it was already in the tab order; Phase A's note that the app's links carry no `href` was wrong, and the app-wide
+  `Link`s outside the Steward stay as they are (hygiene round). A modified click is intercepted too. `steward.spec.ts`
+  B15.
+- **The "Open Budgets" link passes `iconBefore={null}`, `iconAfter={null}` and `target="_self"`.** `Link` defaults both
+  icon slots to `open_in_new` and its target to `_blank` — the omitted-prop trap again (SectionHeader, R103-8). The first
+  mint drew two glyphs.
+- **A budget row stacks name, period and "Limit RM …" on the left and "RM … spent" / "NN% left" on the right.** The
+  first layout put "65% left of RM 7,500.00" on the right and broke the period's dates at 375.
+
+### The thread holder — `StewardProvider` (Decision 66 = H)
+
+One app-level, in-memory holder mounted in `main.tsx` **above `BrowserRouter`**, inside `BudgetsProvider` (it reads
+`useAccounts()` and `useBudgets()`). Three writers: `askIntent` (a chip), `askText` (typed; empty sends nothing),
+`askExtra` (Q5's amounts). **A turn's answer is a snapshot computed at ask time** — a later write does not rewrite it.
+Survives navigation and closing the sheet; a reload clears it (B6). A reload with the sheet open reopens it EMPTY, and
+Back still closes it (B7). Nothing is stored; nothing typed is kept.
+
+### The matcher — `matchIntent` (Decision 64 = B)
+
+`normaliseQuery` lowercases, strips punctuation, drops a simple plural where the singular is in the table, then maps
+synonyms (`STEWARD_SYNONYMS`). Then: the investment phrase ("where should i put") FIRST; then `STEWARD_RULES` in order —
+**invest; reduce (unless "increase"); increase + save; goal; budget; week; spend/money + month/more/less/compare** — then
+the phrases "last month" and "this week". The first hit wins. **A miss returns `null`, never a guess**; the sheet then
+searches (`searchAll`), and if that finds nothing gives the fallback, which names the query and lists the six questions as
+outline chips.
+
+### The derivations — `derive.ts` (pure; Node-tested in `steward.spec.ts` N4–N9)
+
+| function | rule | seed result |
+|---|---|---|
+| `stewardAnchorDay` | the newest ledger row's date (Decision 65; the same extremum as `ledgerNow`) | **2026-09-12** |
+| `spendingComparison` | 1st of the anchor month to the anchor day, against the same days of the month before (that month's last day when shorter); purchases only | **RM 686.09** (01–12 Sept) vs **RM 935.33** (01–12 Aug), **−26.65%**; no category rose |
+| `topCategoryInWindow` | the 7 days ending on the anchor day | 06–12 Sept **RM 180.35**: Groceries RM 157.75 (87.47%), Dining & Leisure RM 22.60 |
+| `budgetSummary` | the Budget tab's own figures, each with its own period (R116-8) | Monthly RM 2,608.83 spent, 65% left; Entertainment RM 123.76, 87% left; both 30 Aug – 20 Sept 2025 |
+| `goalProjection` | R116-5: auto-save when on; else the average over the 3 whole months before the anchor month; none -> no projection | Bali RM 3,960 to go at RM 250 auto-save: 16 months, after the 20 Dec target; Emergency RM 960 at a RM 1,400 average (Jun–Aug 2026): 1 month, before target |
+| `projectionWithExtra` | the same projection with +RM 100 / 250 / 500 (R116-6) | Bali 12 / 8 / 6 months |
+| `allocation` | net worth by kind; a slice worth nothing is omitted | **RM 481,038.84** = net worth (FD 31.18%, Stocks 20.47%, Crypto 22.32%, Unit Trust 10.84%, Cash 8.93%, PRS 2.49%, Gold 0.42%, Savings Goals 3.34%) |
+| `searchAll` | word-prefix over ledger merchants (newest row each), HELD tokens (quantity > 0), held stock lines and Academy tiles; at least 2 characters; at most 5 a group | "Bi" -> Aeon Big, Bio Lab Laboratories, Bitcoin. Figma's BNB, Bilibili, Biogen and "Big Pharmacy" do not exist in the data and are never offered |
+
+Ranges print through `format.ts` (`formatPeriod`), so the 14B year rule applies: **"01 Sept - 12 Sept"**, not Decision
+65's example "1–12 Sept vs 1–12 Aug 2026". Recorded.
+
+**Percentages print at the drawing's precision (R116-14).** The derivations above stay unrounded; only the print rounds,
+half away from zero. A share or a change in a sentence or a row is a **whole percent** (`formatPercentWhole`: "You spent
+27% less", "87% of the week", the rows' "24%" and "72%"); the allocation legend carries **one decimal**
+(`formatPercentTenth`: "31.2%"). Figma draws "12% more" and "33.3%". A holding's change keeps `formatTrendPercent`
+("+10.2%"), and a budget's "65% left" is the Budget tab's own floored figure, so the two cannot disagree. A change that
+rounds to nothing would read "0% less" (not reachable on the seed; recorded). Pinned by `steward.spec.ts` N11 and B14.
+
+**Spending colours stay as drawn (R116-15, its recorded fallback).** The ruling: in the spending, week and reduce
+answers, a rise reads ▲ in the error colour and a fall ▼ in the success colour; holdings keep up = green. **The DS
+cannot express it without a DS change:** `TrendIndicator` (and `ListItem`'s `trendDirection`) ties glyph AND colour to
+`direction` with no inverted sense. The two app-side routes were not taken — overriding the DS's `.mn-trend` rules
+through `className` or remapping the success / error tokens over a subtree overrides a component's own appearance, and a
+local trend would duplicate a DS component (rule 1). So the drawn colours ship: a spending rise is green, a fall red, and
+the row's delta (the app's own span) matches the glyph beside it. **Would be G97 (DS round): `TrendIndicator` has no
+inverted, spending sense.** On the seed no category rose, so the baselines show only falls (red ▼) and flat rows.
+
+### Decision 70 — answers state facts and never instruct
+
+`STEWARD_INSTRUCTION_WORDS` (should, try, consider, cut, reduce your, we recommend, recommend, you need to, you must,
+avoid, stop, spend less), matched as whole words. **N10** scans every string the data module says plus the sheet's own
+source literals; **B12** scans every rendered answer after asking all seven questions, a Q5 amount, the investment
+question, a search and a miss. "How do I reduce this?" lists the categories that rose, by how much and over which named
+dates, and links to Budgets — on the seed none rose, so it says so.
+
+### Harness, tests and baselines
+
+- **`STEWARD_STATES`** (11 overlay states on `/`, appended to `WALK`): `steward` (the welcome), `-spending`, `-reduce`,
+  `-week`, `-budgets`, `-goals`, `-extra`, `-refusal`, `-refusal-end`, `-search`, `-fallback`. Each settles on its
+  answer's exact text (`STEWARD_ANSWERS`, exported for the spec). **`-refusal-end` (R116-17)** scrolls the capped
+  sheet to the refusal's end — the second idea row and the adviser line — through a new harness step,
+  `action: 'scrollToEnd'`: the DS content region must have something to scroll, the step waits until it is at its end,
+  and the adviser line must be wholly in view before the capture. A send leaves the refusal's top in view, so
+  `-refusal` itself is unchanged.
+- **`section-headers.spec.ts` gained one reviewed exception, `.mvp-steward__body`**: the answers' "Current Allocation:",
+  "Exploration ideas" and the search group names are `Label`s in Figma, inside a bubble, not section headings.
+- **`e2e/steward.spec.ts`, 31 tests, no baseline:** N1–N11 in Node; B1 ×4 (the FAB on each route), B2 ×3 (✕, Escape,
+  scrim; focus held), B3–B15.
+- **Baselines:** 592 -> **632**: the 4 `steward-*` deleted, 44 `index-steward*-{375,430}-{light,dark}` added, 0 changed.
+  Digest after the mint: `6190065f4a043fe84b4376022a551a1b9b3d5d702732eed716778d39c6cb82e0`. The 588 survivors are
+  byte-identical (`869e2eb2…f11e57`). Phase A2 re-minted 40 of Phase A's captures (the placeholder; the percentages
+  where they show) and added the 4 `steward-refusal-end` ones.
+- **Mutations:** a syntax-error negative control was refused (the mutated tree does not typecheck) and a neutral
+  control passed; then **24 of 24 proved**, in one run on the final tree. Phase A's 15 — S1–S8 (anchor, equal days,
+  investment-first, no guessing, unheld token, instruction in the data module, instruction rendered, the three whole
+  months), H1–H5 (open replaces, close pushes, focus lost after close, destination pushes, no remount) and T1–T2 (thread
+  dropped on Back, kept on reload) — re-proved because the sheet changed; and Phase A2's nine: A1 / A2 (two decimals
+  back, rows and legend), A3 (round down instead of half away from zero), A4 (the legend whole), P1 (Decision 71's
+  clipping words), L1 (the `href` removed, so "#"), L2 (the click not handled in-app), R1 (the scroll step removed: the
+  capture differs) and R2 (the scroll does nothing). Each ran exactly one test, failed on an assertion at its planned
+  line, restored byte-identically and passed again. No survivor. The spending colour was not built (R116-15).
+
+### Deliberately not in scope
+
+"Smart Insights" copy; `PROFILE`; route-change focus; G62 (it recurs in the search tiles), G67, G75; the 160 px reserve;
+Flow 4's flag; every DS-round item (G95, G96 included); persisting the thread; the 2025 budget periods (seed re-dating).
+
+**Next free: section `2be`, gap `G97`, Teku decision 76.**
+
+### Gate 116 Phase A2 forks (review thread, 28 Nov 2026; overturnable)
+
+- R116-19 (A2 F1): the spending trend colours stay as drawn. G97 is opened: the DS TrendIndicator (and ListItem's trendDirection) has no inverted, spending sense, so more spending cannot be shown as unfavourable without a DS change. Owner: the DS round.
+- R116-20 (A2 F2): a change that rounds to 0% prints "0% less" or "0% more"; it is not reachable on the seed. "less than 1%" wording is owed to the UI integration round.
+- R116-21 (A2 F3): Ctrl / Cmd / middle clicks on "Open Budgets" are accepted as built (a phone app).
+- Correction (review thread): R116-18's premise that the Steward's Link was not in the tab order was wrong. The DS Link defaults href="#", so it was tabbable; the real href still ships. Phase A's "every app Link lacks an href" finding is withdrawn.
+- This supersedes the next-free line above: next free gap G98; next free Teku decision 76.
+
+### Gate 116 fix before the commit — the tab under the sheet, and four test gaps (29 Nov 2026)
+
+Gate 116 Phase B stopped on one live defect and four surviving mutations (`D:\Claude\_handoffs\gate116-phaseB\REPORT.md`
+§6–7). Each was re-derived from disk and fixed in the working tree. **Teku stages and commits.**
+
+**The defect.** After following a Steward destination, device Back showed the screen's default tab instead of the tab
+under the sheet (Finance Plans -> Overview, Home Crypto -> Accounts, Academy Wealth Wisdom -> App Guide): `openSteward`
+pushed without writing the screen's tab into the entry underneath.
+
+**The fix — the Gate 87 shape, from the shell.** The tab is in-screen state the shell cannot see, so each tabbed screen
+reports it through `useScreenTab(stateKey, selected)` (`src/shell/screenTab.ts`: Home, Finance, Academy, and the
+recipient picker), and `openSteward` writes it into the entry under the sheet (merged over that entry's state, so
+`stewardVisit` stays and nothing redraws), then pushes. A screen with no tabs reports nothing and its entry is not
+touched.
+
+**A written tab is kept in step.** The first form of this fix left a written tab in its entry: after switching tabs, a
+later Back could show the older tab (measured on Home and Finance; Settings had done it on Home since Gate 87). Fixed the
+same day, on the instruction "Fix it now". `useScreenTab` also watches the current entry: **if the entry names this
+screen's tab and it differs from the tab in force, the entry is replaced** with the tab in force — no new history entry,
+the same path, every other key kept. It runs on a tab switch and when an older entry is reached with the screen still
+mounted. **An entry that names no tab is left alone**, so Gate 69's "switching tabs writes nothing" holds there. The
+recipient picker reports its tab for this reason: a Send, an Academy tile or a Back to the picker writes `transferTab`.
+
+**One thing the plain fix would have broken, handled with it:** the Academy's header Back read
+`location.key === 'default'` for "opened directly". Rewriting the entry gives it a new key, so a deep-linked Academy
+would have backed out of the app. It reads the history index now (`idx === 0`). **R109-7 stands:** the Academy's own
+destinations still write nothing (only App Guide has destinations, and a written tab is kept in step).
+
+**The four test gaps, and the new tests (`e2e/steward.spec.ts`, 31 -> 45 tests; with the picker’s three below, the suite is
+2014 -> 2031 in 57 files; no
+baseline moves).**
+
+| Phase B mutation | now caught by |
+|---|---|
+| M2 investment phrase not read first | N2, two new sentences |
+| M19 an instruction in the "no rate to project" answer | N10, which reads every string in the sheet's syntax tree (wrapped copy included); and B12, which now creates a goal so that answer renders |
+| M26 the screen redraws on every history entry | B16 (a mark on the screen's element, its tab and its in-screen state survive open and close) |
+| M33 the answers read the first-loaded records | B19 (a send, a deleted budget, auto-save switched off, then new questions) |
+
+B9 is three tests (`/finance`, `/`, `/academy`), each from a non-default tab; B17 holds the deep-linked Academy's Back;
+B18 an Academy destination's Back. B20–B24 switch tabs after the sheet, Settings or a Send and come Back (`/finance`,
+`/`, `/academy`, Settings, the recipient picker); B25 the older entry with the screen still mounted; B26 the entry that
+names no tab; B27 the replaced entry keeps its other keys, its index and the screen.
+
+**Mutation proofs** (`D:\Claude\_handoffs\gate116-fix\`, a copy outside the repo): **35 mutations, 48 proof runs, all
+proved** — each one test, failing at the planned assertion, restored byte-identically and re-passed. A syntax-error
+control was refused and a comment-only control passed. **Two equivalent mutants:** dropping `goals` alone from the
+provider’s data memo changes nothing, because `holdings` is rebuilt whenever goals change
+(`AccountsProvider.tsx:1097`; dropping `budgets` alone is caught, and dropping `transactions`, `holdings` or
+`cryptoHoldings` alone was not run); and letting the entry’s old tab win over the tab in force in `openSteward`
+changes nothing now, because a written tab is kept in step. **A first run found two weak tests:** B20 and B24 passed
+with the sync switched off, because they pressed Back as soon as the URL changed, before the next screen was drawn,
+so the first screen never left. Every such test now waits for the destination to be drawn.
+
+**Verification.** On the working tree: `npx tsc -b --force` clean; `npm run lint:tokens` PASS (146 files, 5
+exemptions); `npm run lint:linkage` PASS on v2.18.0 (`21d60136e2f0`); `npm run build` exit 0. **One full
+`npm run test:e2e` run on the final code: 2031 passed / 0 failed (1.3 h), npm exit 0, 0 `writing actual`, 632 PNGs at
+`6190065f4a043fe84b4376022a551a1b9b3d5d702732eed716778d39c6cb82e0` before and after** — as predicted in writing:
+no baseline added, changed or deleted. The three clean runs are the fresh Phase B pass’s.
+
+**The recipient picker’s header Back (older, Gate 96) — fixed on the instruction "Fix it here"; G67 closes with it.**
+On a picker that was the app’s first history entry and had been rewritten, the header Back left the app (measured:
+`about:blank`): `TransferScreen` read `location.key === 'default'`, and a replace gives an entry a new key. A crypto
+contact tap rewrites it, and Select Token’s Back, the bank amount screen’s To field and the other screens that replace
+themselves with the picker create it that way. It reads the history index now (`idx === 0`), the Academy’s check.
+**G67** (a deep-linked Select Token) is one of those paths; the fix is in the picker, not in Select Token. Three tests in
+`e2e/transfer.spec.ts`: B13 the crypto tap, B14 Select Token opened directly, B15 an amount screen opened directly. B6
+now waits for Home before it reads the tab: **before, it could not catch this** — the picker’s own tab also reads
+"Crypto", and with Back always replaced by Home the old B6 passed (measured). **Four mutations, 8 proof runs, all
+proved**; a syntax-error control was refused and a comment-only control passed (`mutations-picker.mjs`). Walked in the
+preview (`/transfer`, Crypto, a contact, Back, Back: Home, no console errors). **Not changed:** Select Token, the two
+amount screens, New Transfer and Settings still read `location.key`; from reading the code, nothing rewrites their own
+first entry while they show.
+
+**Correction — G97 is open.** Earlier text in this Gate 116 section, register §2bd and `FLOW-3-COMPLETION.md` §6 reads
+"Would be G97" or lists only G95 and G96. The R116-19 addendum opens **G97** (no inverted, spending sense on the DS
+`TrendIndicator` / `ListItem` trend); that later ruling stands. `FLOW-3-COMPLETION.md` is an outline and was not edited
+here. **Next free: section `2be`, gap `G98`, Teku decision 76.**

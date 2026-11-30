@@ -39,7 +39,8 @@ import {
   thousandsOfRinggit,
 } from '../../data/derive'
 import { raiseNotice } from '../../shell/notices'
-import { destinationTarget } from './academyTabs'
+import { useScreenTab } from '../../shell/screenTab'
+import { ACADEMY_TAB_STATE_KEY, destinationTarget, requestedAcademyTab } from './academyTabs'
 import './academy.css'
 
 /**
@@ -51,12 +52,11 @@ import './academy.css'
  * the URL. The literal default stays in the initialiser because the harness
  * identifies the default tab by parsing it (`parseTabbedScreen`).
  *
- * NO TAB HANDOVER (R109-7). Home hands its tab over before it pushes a screen
- * (Gate 87) because Back must land on the tab the user left. The Academy does
- * not: only App Guide has destinations (every Wealth Wisdom control says
- * "Coming soon."), so Back always lands on the default tab, which is the only
- * tab a destination can be reached from. The first Wealth Wisdom control that
- * navigates brings the handover back with it, in the Gate 87 shape.
+ * NO HANDOVER FROM A DESTINATION (R109-7). Only App Guide has destinations,
+ * and it is the default tab, so Back lands on the tab the user left. The
+ * Steward can write a tab into this entry (Gate 116); `useScreenTab` keeps it in
+ * step with the tab in force, so that stays true afterwards. The first Wealth
+ * Wisdom control that navigates brings the handover back, in the Gate 87 shape.
  *
  * NOTHING HERE IS STORED (R107-4). Every figure is derived from data the app
  * already keeps; every drawn control with no destination raises "Coming soon."
@@ -67,21 +67,30 @@ const TABS: TabItem[] = [
   { id: 'app-guide', label: 'App Guide' },
   { id: 'wealth-wisdom', label: 'Wealth Wisdom' },
 ]
+const TAB_IDS = TABS.map((t) => t.id)
 
 export function AcademyScreen() {
   const location = useLocation()
   const navigate = useNavigate()
-  const [selected, setSelected] = useState<string>('app-guide')
+  // Gate 116: a requested tab (the Steward's Wealth Wisdom row), else App Guide.
+  const [selected, setSelected] = useState<string>(
+    () => requestedAcademyTab(location.state, TAB_IDS) ?? 'app-guide',
+  )
+  // The shell's Steward writes this tab into the entry under its sheet.
+  useScreenTab(ACADEMY_TAB_STATE_KEY, selected)
 
   // Opened directly (a deep link or a reload with no history), Back replaces
-  // itself with Home rather than leaving the app — the Settings mechanism.
+  // itself with Home rather than leaving the app. Read from the history INDEX,
+  // not `location.key`: rewriting this entry's tab gives it a new key, and it is
+  // still the first one.
   const back = () => {
-    if (location.key === 'default') navigate('/', { replace: true })
+    const index = (window.history.state as { idx?: number } | null)?.idx ?? 0
+    if (index === 0) navigate('/', { replace: true })
     else navigate(-1)
   }
 
   // A destination, or "Coming soon." when there is none (Decisions 41, 42). The
-  // Academy's own entry is left as it is: Back lands on the default tab (R109-7).
+  // Academy writes nothing into its own entry here (R109-7).
   const go = (destination: AcademyDestination | null) => {
     if (destination === null) {
       raiseNotice('coming-soon')

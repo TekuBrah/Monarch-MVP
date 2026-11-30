@@ -19,6 +19,7 @@ import './index.css'
 import { ThemeProvider } from './theme/ThemeProvider'
 import { AccountsProvider } from './accounts/AccountsProvider'
 import { BudgetsProvider } from './budgets/BudgetsProvider'
+import { StewardProvider } from './steward/StewardProvider'
 import { hydrate } from './persistence/store'
 import App from './App'
 
@@ -45,9 +46,14 @@ void hydrate().then(() => {
           {/* Flow 10 (Gate 67): budgets are derived from the ledger above, and
               must outlive a Finance tab switch and the drilldown route. */}
           <BudgetsProvider>
-            <BrowserRouter>
-              <App />
-            </BrowserRouter>
+            {/* Flow 3 (Gate 116, Decision 66 = H): the Steward's thread lives for
+                the app session — above the router, so it survives navigation and
+                closing the sheet; a reload clears it. Nothing is stored. */}
+            <StewardProvider>
+              <BrowserRouter>
+                <App />
+              </BrowserRouter>
+            </StewardProvider>
           </BudgetsProvider>
         </AccountsProvider>
       </ThemeProvider>

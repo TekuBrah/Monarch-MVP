@@ -11,6 +11,7 @@ import { TRANSFER_TAB_STATE_KEY } from '../transfer/transferTabs'
 import { destinationTarget } from '../academy/academyTabs'
 import type { AcademyDestination } from '../../data/academy'
 import { raiseNotice } from '../../shell/notices'
+import { useScreenTab } from '../../shell/screenTab'
 import './homepage.css'
 
 /**
@@ -54,6 +55,8 @@ export function HomepageScreen() {
   const [selected, setSelected] = useState<string>(
     () => requestedHomeTab(location.state, TAB_IDS) ?? 'accounts',
   )
+  // The shell's Steward writes this tab into the entry under its sheet.
+  useScreenTab(HOME_TAB_STATE_KEY, selected)
 
   // Store the tab in THIS history entry, then push Settings — so Back returns
   // here on the same tab, and Back from here does not loop to Settings.

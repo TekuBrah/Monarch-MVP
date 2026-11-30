@@ -6089,3 +6089,175 @@ after-Back to the form measured with the trigger focused, so the delta is attrib
 - **Post-mint full run (census):** 1903 passed / 0 failed, 1.2 h, 0 `writing actual`, digest unchanged.
 
 ### Nothing was removed from this register at this gate.
+
+---
+
+## 2bd. Status at MVP Gate 116 (2026-11-27) — Flow 3 (Monarch Steward); DS v2.18.0; G91–G93 opened and closed; G95 and G96 opened; Decisions 64–75 recorded
+
+The pin moved `v2.17.0` (`17972f28…`) -> **`v2.18.0`** (`21d60136e2f0c75bb7c2567bbce696ac02bf0321`). There are no MVP
+Gates 114 or 115: Gate 114 was the Flow 3 investigation (Phase A only, no commit; `D:\Claude\_handoffs\gate114-phaseA\`)
+and DS Gate 115 shipped v2.18.0 (Flow 3's parts). **The re-pin alone moved 0 baselines.** The Steward is a bottom sheet
+opened by the FAB; `/steward` is gone. See `CLAUDE.md` "Flow 3 — the Monarch Steward (Gate 116)" for the build.
+
+### Decisions 64–75 (Teku, 26 Nov 2026; numbers final)
+
+| # | ruling |
+|---|---|
+| **64 = B** | Question chips, plus typed text matched to the same questions by keywords. No match: search the user's own records (as drawn on `1266:14411`). Nothing found: an honest fallback listing the questions it can answer. |
+| **65 = E** | "Last month" and "this week" anchor on the newest ledger row (`ledgerNow`), compare equal day counts, and name the ranges. "This week" = the 7 days ending on the newest ledger day. Dates through `format.ts` only. |
+| **66 = H** | The thread lives for the app session in one app-level in-memory holder. It survives navigation and closing the sheet; a reload clears it. No schema change (stays v6), no tester reset, nothing typed is stored. |
+| **67 = J** | The Steward is a bottom sheet over the current screen. The FAB is an action that opens it. ✕, the scrim and device Back close it. `/steward` is removed (its 4 baselines deleted; `ROUTES` 38 -> 37). |
+| **68 = L** | The name is "Monarch Steward". The FAB's `aria-label` is "Open Monarch Steward". No "AI" in any label. The gradient stays (DS `tone="ai"`). |
+| **69 = N** | One undrawn line under the welcome subtitle: "Steward answers from your Monarch data using fixed rules. It isn’t a person or an AI, and it doesn’t give financial advice." Small, subtle text. |
+| **70 = P** | All seven questions answered from data, plus the investment refusal with the real allocation, plus real search. Undrawn answers reuse the drawn parts. "View my transactions" opens the Transactions tab. "How do I reduce this?" gives facts only, with a link to Budgets, and never tells the user what to do — its own test over the rendered copy and the data module. |
+| **71 = S** | Placeholder "Ask about your spending, or search". No mic; a text field and a send button. |
+| **72 = U** | Under the refusal only two rows: "Increase emergency savings" (the Emergency Funds goal) and "Learn more in Monarch Academy" (Academy's Wealth Wisdom tab). No ETF or dollar-cost-averaging rows. |
+| **73 = X** | The adviser row is a plain sentence, not a control: "For personal investment advice, speak to a licensed adviser." |
+| **74 = AB** | The header is the DS `Sheet` with `headerTone="ai"`, the Monarch mark in `headerTitleLeading`, the title centred (Figma draws it left; overridden). |
+| **75 = AC** | The drawn typos are fixed and each is a recorded deviation: "Am I spending more than last month?" (no space before "?"), "Where should I invest it?", "but I can help", "Monarch Academy", "How do I reduce this?", "View my transactions" (no full stop). |
+
+### R113-1 … R113-4 (Gate 113's commit message; entered here, they were not in this register)
+
+- **R113-1** G90's 2 px on return is accepted at Gate 113 and fixed in the DS round.
+- **R113-2** F2 = A: the `merchant` baselines as minted (the list shown scrolled).
+- **R113-3** focus on open is accepted.
+- **R113-4** the empty bands are accepted.
+
+### R116 rulings (review thread, overturnable)
+
+From the Gate 116 prompt:
+
+- **R116-1** Gate numbers (R115-T3): 114 = the Flow 3 investigation (no commit), DS 115 = the Flow 3 parts, 116 = this
+  gate. Register `2bb`'s provisional 114–116 for the retrofit series are superseded; the retrofit gates (labels +
+  `PROFILE`, route-change focus, the UI integration round) take numbers when they open. Decisions 62 and 63 keep their
+  meaning; their gate numbers are void.
+- **R116-2** Accessibility: the thread is `role="log"` (polite); focus stays in the composer after sending; chips are
+  buttons; a chip's text becomes the sent bubble.
+- **R116-3** "Decision 4A" verified on disk: it is Gate 85's Decision 4 (the date chips stay anchored on the newest
+  ledger row after persisted writes); the anchor itself is Gate 41's `ledgerNow`. Decision 65 stands either way.
+- **R116-4** The FAB stays on `/`, `/finance`, `/more` and `/academy` and opens the sheet. The sheet is a history entry
+  (the Gate 93 review-entry shape), so device Back closes it. While open the FAB sits behind the scrim. On close, focus
+  returns to the FAB, held over a 400 ms window (R92-24).
+- **R116-5** "At this rate" (Gate 114 F5b): the stored auto-save amount when auto-save is on; otherwise the average monthly
+  contribution over the three whole months before the anchor month (Jun–Aug 2026 on the seed). The answer says which
+  rate and over which months. No contributions in that window: it says so and makes no projection.
+- **R116-6** Q5: amount chips +RM 100.00 / +RM 250.00 / +RM 500.00 (the set proposed here) re-run the same projection,
+  labelled as an illustration of arithmetic, never a recommendation.
+- **R116-8** Budgets: the answer names each budget's period, so a 2025 seed budget is never presented as current.
+
+Proposed by Phase A and **accepted by the review thread on 28 Nov 2026**:
+
+- **R116-7** An undrawn destination closes the sheet first, then raises "Coming soon." on the screen beneath.
+- **R116-9** The welcome shows only while the thread is empty; follow-up chips show only on the latest turn.
+- **R116-10** A destination on the route already under the sheet (`/finance`, `/academy`) carries a fresh
+  `stewardVisit` number in history state and the shell keys its outlet on it, so the route remounts and its tab
+  initialiser reads the requested tab. It changes for nothing else.
+- **R116-11** The Academy tab handover R109-7 deferred: the Wealth Wisdom row passes `{ academyTab: 'wealth-wisdom' }`
+  and `AcademyScreen`'s lazy initialiser reads it (`requestedAcademyTab`, the `requestedFinanceTab` shape).
+- **R116-12** 32 px between turns (undrawn; `--brand-scale-800`).
+- **R116-13** The refusal's donut box is 96 (`--brand-scale-1500`), 4 px under Figma's 100, rather than a literal.
+
+From the review thread's Phase A2 prompt (28 Nov 2026, on Phase A's forks):
+
+- **R116-14** Percentages follow the drawing's precision: whole percent in the answers' sentences and rows ("27% less",
+  "87% of the week"), one decimal in the allocation legend ("31.2%"), holding changes unchanged, half away from zero. The
+  Node tests keep the unrounded figures and the printed strings are asserted.
+- **R116-15** In spending answers a rise reads in the error colour and a fall in the success colour (holdings keep up =
+  green), overriding Figma's green rise; if the DS cannot express it without a DS change, keep the drawn colours and record
+  the gap. **It cannot, so the drawn colours ship.** Would be G97 (DS round): `TrendIndicator` has no inverted, spending
+  sense. Not opened as an entry here; the tally and the next free number are unchanged.
+- **R116-16** The composer placeholder must fit unclipped at 375; the first fitting wording of three ships with Decision
+  71's meaning. **"Ask about spending, or search"** (241.92px against a 267px content box at 375, 322px at 430); Decision
+  71's own words measured 281.66px.
+- **R116-17** The refusal gets one walk state scrolled to its end, so the second idea row and the adviser line are
+  photographed (`/ [overlay:steward-refusal-end]`, a new harness step `scrollToEnd`; +4 baselines, +8 tests). A send
+  leaves the sheet at the turn's top, which `steward-refusal` keeps.
+- **R116-18** Every Steward control that navigates and renders as a `Link` gets its route as `href`, with the click
+  handled in-app, and a test that Tab reaches "Open Budgets". Only "Open Budgets" is a `Link` (the rows are buttons). The
+  DS `Link` defaults `href="#"`, so it was already tabbable — Phase A's "no `href`" note was wrong. Other app
+  `Link`s keep "#" (hygiene round).
+
+Kept as Phase A built them (the review thread's rulings on its forks, 28 Nov 2026):
+
+- Date ranges print through `format.ts` (the 14B rule): no current year.
+- A reload with the sheet open reopens it empty; the welcome is the empty thread (Decision 66).
+- Follow-up chips show on the latest turn only, and the welcome only on an empty thread (R116-9).
+- "View my transactions" is an action chip that adds no bubble.
+- The seed stays: "No category went up between those dates:" is the true reading.
+- The donut 96 against 100, the legend dots 16 against 12 and the legend percentages in the text colour (series colours
+  as text would fail contrast) are DS-owned renders: **findings for the DS round (R92-15), not overridden.**
+- Search shows the newest row per merchant.
+- 32px between turns.
+- R116-7, R116-9, R116-10, R116-11, R116-12 and R116-13 are accepted as proposed.
+
+### G91, G92, G93 — opened and CLOSED by DS v2.18.0
+
+Numbered by the review thread at DS Gate 115 and entered here (the MVP build gate). Each shipped in v2.18.0 and is
+consumed by this gate.
+
+- **G91** `OverlayHeader` / `Sheet` had no `ai` tone. v2.18.0: `OverlayHeader tone?: 'default' | 'ai'`; `Sheet`
+  `headerTone` and `headerTitleLeading`. A tone, not an alignment (Decision 74 keeps the centred header).
+- **G92** No prompt chip. v2.18.0: `PromptChip` (`variant` tinted / outline, `tint` blue / green, `sizing` hug / fill).
+- **G93** No chat bubble. v2.18.0: `ChatBubble` (`side` sent / received).
+- Plus the three mapped tints they bind (R115-T1): `--mapped-surface-primary-tint`, `--mapped-surface-success-tint`,
+  `--mapped-surface-neutral-tint`.
+
+### G94 — never assigned
+
+Reserved during DS Gate 115 Phase A for the mic glyph or the ETF / DCA row glyphs; Decisions 71 = S and 72 = U made it
+unnecessary. It names nothing. **Do not reuse it** (the G24 precedent).
+
+### G95 — OPEN, DS round: dark `--mapped-border-default` is invisible on dark surfaces
+
+Dark `--mapped-border-default` equals the dark elevation surface `#262626` (1.00:1), so a `border/default` line is
+invisible on dark sheets and cards. Visible here: the Steward's idea and help rows draw that border, and in dark it
+cannot be seen (the rows still read as rows by their own surface). Found at DS Gate 115; not overridden in the MVP.
+
+### G96 — OPEN, DS round: the `ai` header title is under AA
+
+The white title on the `ai` gradient measures **4.00:1 at 375** and **4.11:1 at 430** (needs 4.5). Ships as drawn
+(R115-4); owed to the DS round with Teku's Figma colours (the G78 / G79 / G81 precedent). `InlineMessage tone="ai"`
+shares the stops and moves with any fix.
+
+### The DS's contrast wording, corrected
+
+DS `CLAUDE.md` Gate 115 R115-5 says the on-colour focus ring in the `ai` tone is "worst 3.15:1". The Phase A table it
+came from (`gate115-ds-phaseA\REPORT.md:161`) reads **3.15 at 375 / 3.14 at 430**, so the worst is **3.14:1**; and the
+header close glyph's worst point (`:159`) is **3.22 / 3.21**, so **3.21:1**. Both clear the 3.0 non-text bar; the
+wording is corrected here, not in the DS file.
+
+### Findings recorded here (not gaps)
+
+- The refusal's legend dots are `IconObject xs` (16) where Figma draws 12; no smaller DS dot exists.
+- The donut legend's percentages are in the text colour, not the series colour (a coloured figure on the page surface
+  would fail contrast for several hues).
+- G62 (mixed `Logo` / `Avatar` sizes in `TransactionMark`) recurs in the search tiles.
+
+**Next free: section `2be`, gap `G97`, Teku decision 76.**
+
+### Gate 116 Phase A2 forks (review thread, 28 Nov 2026; overturnable)
+
+- R116-19 (A2 F1): the spending trend colours stay as drawn. G97 is opened: the DS TrendIndicator (and ListItem's trendDirection) has no inverted, spending sense, so more spending cannot be shown as unfavourable without a DS change. Owner: the DS round.
+- R116-20 (A2 F2): a change that rounds to 0% prints "0% less" or "0% more"; it is not reachable on the seed. "less than 1%" wording is owed to the UI integration round.
+- R116-21 (A2 F3): Ctrl / Cmd / middle clicks on "Open Budgets" are accepted as built (a phone app).
+- Correction (review thread): R116-18's premise that the Steward's Link was not in the tab order was wrong. The DS Link defaults href="#", so it was tabbable; the real href still ships. Phase A's "every app Link lacks an href" finding is withdrawn.
+- This supersedes the next-free line above: next free gap G98; next free Teku decision 76.
+
+### Gate 116 fix before the commit (29 Nov 2026) — G67 closed
+
+Phase B stopped on one defect and four surviving mutations; both are fixed in the working tree (`CLAUDE.md`, "Gate 116
+fix before the commit"). No new number is used.
+
+- **Fixed:** device Back after a Steward destination shows the tab that was under the sheet (Home, Finance, Academy);
+  the deep-linked Academy's header Back still goes Home.
+- **Fixed (same day):** a tab written into a history entry is kept in step with the tab in force, so a later Back never
+  shows an older tab (Home, Finance, Academy, the recipient picker; after the Steward, Settings or a Send). An entry
+  that names no tab is left alone.
+- **Fixed (tests):** M2, M19, M26 and M33 are each caught. 45 tests in `e2e/steward.spec.ts`; the suite is 2031 in 57
+  files; 632 baselines, unchanged. 35 mutations proved over 48 runs; two equivalent mutants recorded.
+- **G67 — CLOSED** (on the instruction "Fix it here"; it had been left to the UI integration round). The recipient
+  picker’s header Back reads the history index, not `location.key`, so a picker that is the app’s first entry goes Home
+  however it got there, a deep-linked Select Token among them. The fix is in `TransferScreen.tsx`. Tests:
+  `e2e/transfer.spec.ts` B13–B15. §2bd states no tally, so none is restated.
+- **G97 is open** (R116-19). The "Would be G97 … not opened" wording above, and this section's heading naming only G95
+  and G96, predate that ruling. Next free gap **G98**, next free Teku decision **76**, next free section **`2be`**.

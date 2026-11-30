@@ -15,7 +15,9 @@
  * removed while the navbar is merely covered. A single "has chrome" flag could
  * not express that. `statusBar` (Gate 44-B) proves it again in a third
  * direction — `/steward` and `/finance` agree on nothing else and `/steward`
- * and `/more` agree on it while disagreeing on both others.
+ * and `/more` agree on it while disagreeing on both others. (These examples
+ * predate Gate 116, when `/steward` stopped being a route and became the Steward
+ * sheet; they are kept as the history of why the axes split.)
  *
  * SUPPRESSED is a user-facing state, not a layer-visibility state (§5's S1
  * insight). A nav that is drawn but covered by an overlay is suppressed, the
@@ -38,7 +40,7 @@ export type NavState =
  * not follow from `nav`, and it must not be inferred from what the screen
  * renders. `/steward` suppresses its nav and drops its FAB yet sits on the page
  * surface exactly as `/more` does, while `/finance` keeps both and sits on
- * artwork.
+ * artwork. (`/steward` was removed at Gate 116; the reasoning stands.)
  *
  * It exists because Android grants no status-bar region to a standalone PWA
  * (see `useStatusBarColor`), so the strip's colour is the only thing that can
@@ -79,10 +81,8 @@ const CHROME_BY_ROUTE: Record<string, ChromeConfig> = {
   '/finance': { nav: 'present', fab: true, statusBar: 'artwork' },
   '/more': { nav: 'present', fab: true, statusBar: 'page' },
 
-  // The FAB's own destination. Steward is an overlay surface in the design
-  // (§5 S1), so its nav is suppressed and it does not re-offer the FAB that
-  // opened it.
-  '/steward': { nav: 'suppressed', fab: false, statusBar: 'page' },
+  // `/steward` is gone (Gate 116, Decision 67 = J): the Steward is a sheet over
+  // the current screen, opened by the FAB, so it has no route and no chrome.
   // Gate 87 — a pushed screen opened from the header photo, with a back
   // control: the drill-downs' chrome, declared exactly rather than left to
   // DEFAULT_CHROME (which is the same value but means "undeclared").

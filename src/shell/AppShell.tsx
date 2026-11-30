@@ -1,19 +1,29 @@
 import { BottomNavigation, Icon, IconObject } from '@monarch/design-system'
-import { useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../theme/ThemeProvider'
 import { chromeFor } from './chrome'
 import { NAV_ITEMS, REPURPOSED_NAV } from './navItems'
 import { NoticeHost } from './NoticeHost'
+import { ScreenTabContext, type ScreenTabHolder } from './screenTab'
 import { currentNotice, dismissNotice, raiseNotice } from './notices'
 import { TransferSheet } from './TransferSheet'
 import { TransferDraftProvider } from '../flows/transfer/transferDraft'
+import { STEWARD_OPEN_LABEL } from '../data/steward'
+import { StewardSheet, type StewardTarget } from '../steward/StewardSheet'
+import {
+  stewardDestinationState,
+  stewardIsOpen,
+  stewardVisit,
+  withStewardOpen,
+} from '../steward/stewardHistory'
 import { useStatusBarColor } from './useStatusBarColor'
 import './AppShell.css'
 
 export function AppShell() {
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const location = useLocation()
+  const { pathname } = location
   const { theme } = useTheme()
 
   // EXPLICIT config, never inferred from what the screen renders (§5).
@@ -33,6 +43,43 @@ export function AppShell() {
   const [isTransferOpen, setTransferOpen] = useState(false)
   const closeTransfer = useCallback(() => setTransferOpen(false), [])
 
+  // Flow 3 (Gate 116): the Steward sheet is a history entry (Decision 67 = J).
+  // The FAB pushes this path with `{ steward: true }`; ✕, the scrim and device
+  // Back all go back one entry. A destination inside the sheet REPLACES that
+  // entry, so Back from it lands on the screen the sheet was opened over.
+  const isStewardOpen = stewardIsOpen(location.state)
+  // A tabbed screen's tab, as the screen under the shell reports it.
+  const screenTab = useRef<ScreenTabHolder['current']>(null)
+  const openSteward = () => {
+    // The Gate 87 standard: write the tab in force into THIS entry, then push,
+    // so Back from a destination returns to it. The entry's other state stays
+    // (the outlet is keyed on its visit number). A screen with no tabs leaves
+    // its entry untouched.
+    const tab = screenTab.current
+    let under: unknown = location.state
+    if (tab !== null) {
+      under = { ...((location.state as object | null) ?? {}), ...tab }
+      navigate(pathname, { replace: true, state: under })
+    }
+    navigate(pathname, { state: withStewardOpen(under) })
+  }
+  const closeSteward = useCallback(() => navigate(-1), [navigate])
+  const goFromSteward = useCallback(
+    (target: StewardTarget | null) => {
+      if (target === null) {
+        // An undrawn destination: close the sheet, then say so on the screen.
+        navigate(-1)
+        raiseNotice('coming-soon')
+        return
+      }
+      navigate(target.path, {
+        replace: true,
+        state: stewardDestinationState(target.state, target.path === pathname),
+      })
+    },
+    [navigate, pathname],
+  )
+
   // A shell "Coming soon." belongs to the screen it was raised over — and so
   // does a refused transfer's message (Gate 106, R106-9).
   useEffect(() => {
@@ -46,12 +93,19 @@ export function AppShell() {
         {/* Gate 93 (R93-7): the unsent send survives the To chevron's trip back
             to the picker, and is cleared when the path leaves /transfer*. */}
         <TransferDraftProvider>
-          <Outlet />
+          {/* Keyed so a Steward destination on the route already underneath
+              remounts it and its tab initialiser reads the requested tab
+              (R116-10); the key changes for nothing else. */}
+          <Fragment key={stewardVisit(location.state)}>
+            <ScreenTabContext.Provider value={screenTab}>
+              <Outlet />
+            </ScreenTabContext.Provider>
+          </Fragment>
         </TransferDraftProvider>
       </main>
 
       {/*
-        The Steward AI FAB. One position for every screen that shows it, which
+        The Monarch Steward FAB. One position for every screen that shows it, which
         is F1 A9's fix — Figma has it at x=298 on Fiat and x=297 on Crypto, and
         a shell-owned FAB cannot drift by a pixel between two screens because
         there is only one of it.
@@ -59,13 +113,17 @@ export function AppShell() {
         `IconObject color="ai"` is the DS's own gradient treatment, matching
         Figma's blue-400 -> blue-500 -> violet-500 ramp exactly. Nothing here
         names a colour.
+
+        Gate 116: an ACTION, not a destination (Decision 67 = J) — it opens the
+        Steward sheet over this screen as a history entry. Its name carries no
+        "AI" (Decision 68 = L); the gradient stays as brand styling.
       */}
       {chrome.fab && (
         <button
           type="button"
           className="mvp-shell__fab"
-          aria-label="Open Steward AI"
-          onClick={() => navigate('/steward')}
+          aria-label={STEWARD_OPEN_LABEL}
+          onClick={openSteward}
         >
           <IconObject color="ai" shape="circle" size="xxl">
             <Icon name="logo_monarch" size="xl" />
@@ -128,6 +186,8 @@ export function AppShell() {
           navigate('/transfer')
         }}
       />
+
+      <StewardSheet isOpen={isStewardOpen} onClose={closeSteward} onGo={goFromSteward} />
 
       {/*
         Gate 87: the app-level notices (storage failures, resets). It takes the

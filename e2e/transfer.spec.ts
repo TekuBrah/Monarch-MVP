@@ -136,7 +136,54 @@ test('B6 the crypto card Send opens the Crypto tab; Back returns to Home Crypto'
   await expect(page.locator('.mvp-transfer__body--crypto')).toHaveCount(1)
   await expect(page.locator('.mvp-coming-soon')).toHaveCount(0)
   await page.getByRole('button', { name: 'Back' }).click()
+  // Home drawn first: the picker's own selected tab also reads "Crypto".
+  await expect(page.locator('.mvp-home')).toBeVisible()
   await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveText('Crypto')
+})
+
+/*
+ * The picker's header Back when the picker is the app's FIRST history entry.
+ * Each way below rewrites that entry, so it no longer looks "opened directly" by
+ * its key; Back must still go Home rather than leave the app. Each test waits for
+ * a screen to be drawn before the next Back: the URL changes first.
+ */
+const historyIndex = (page: Page) =>
+  page.evaluate(() => (window.history.state as { idx?: number } | null)?.idx ?? null)
+
+async function pickerBackGoesHome(page: Page) {
+  await expect(page.locator('.mvp-transfer')).toBeVisible()
+  expect(await historyIndex(page)).toBe(0)
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page).toHaveURL(/localhost:\d+\/$/)
+  await expect(page.locator('.mvp-home')).toBeVisible()
+  expect(await historyIndex(page)).toBe(0)
+}
+
+test('B13 a picker opened directly still goes Home on Back after a crypto contact and back', async ({ page }) => {
+  await gotoRoute(page, '/transfer', 'light')
+  await activateTab(page, { id: 'crypto', label: 'Crypto' })
+  await page.locator('.mvp-transfer__body--crypto .mvp-transfer__list > li').first().getByRole('button').click()
+  await expect(page.locator('.mvp-token')).toBeVisible()
+  await page.goBack()
+  await expect(page.locator('.mvp-token')).toHaveCount(0)
+  await pickerBackGoesHome(page)
+})
+
+test('B14 Select Token opened directly: Back to the picker, whose Back goes Home', async ({ page }) => {
+  await gotoRoute(page, '/transfer/crypto/crypto-rachum-greene', 'light')
+  await expect(page.locator('.mvp-token')).toBeVisible()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await expect(page.locator('.mvp-token')).toHaveCount(0)
+  await expect(page.locator('[role="tab"][aria-selected="true"]')).toHaveText('Crypto')
+  await pickerBackGoesHome(page)
+})
+
+test('B15 an amount screen opened directly: To goes to the picker, whose Back goes Home', async ({ page }) => {
+  await gotoRoute(page, `/transfer/send/${RECIPIENTS[0].id}`, 'light')
+  await expect(page.locator('.mvp-send')).toBeVisible()
+  await page.getByRole('button', { name: /^To / }).click()
+  await expect(page.locator('.mvp-send')).toHaveCount(0)
+  await pickerBackGoesHome(page)
 })
 
 test('B7 Add money and Add crypto say Coming soon.', async ({ page }) => {

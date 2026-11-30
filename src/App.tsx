@@ -25,9 +25,12 @@ import { AcademyScreen } from './flows/academy/AcademyScreen'
  * switch. Those are two selected-states of one screen, so they are Tabs state
  * inside `HomepageScreen` and the URL never changes (Flow 1 §3).
  *
- * The other three nav destinations and the Steward FAB target render the same
+ * The other nav destinations render the same
  * `ComingSoon` mechanism the Cards and Stocks tabs use — one mechanism, not a
  * second placeholder convention. Each becomes a real flow on its own branch.
+ *
+ * The Steward FAB no longer has a route (Gate 116, Decision 67 = J): it opens
+ * the Monarch Steward sheet over the current screen (`AppShell`).
  */
 export default function App() {
   return (
@@ -95,18 +98,6 @@ export default function App() {
             its Explore link (R107-5). */}
         <Route path="academy" element={<AcademyScreen />} />
 
-        {/* The Steward FAB's destination. It renders and routes; the flow itself
-            belongs to the Assistant Section, not this one. */}
-        <Route
-          path="steward"
-          element={
-            <ComingSoon
-              title="Steward AI"
-              description="Your money assistant. Coming with the Assistant flow."
-              icon="icon_aiinsights"
-            />
-          }
-        />
       </Route>
     </Routes>
   )

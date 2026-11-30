@@ -7,6 +7,7 @@ import { BudgetTab } from './BudgetTab'
 import { FinanceOverview } from './FinanceOverview'
 import { PlansTab } from './PlansTab'
 import { ReceiptsTab } from './ReceiptsTab'
+import { useScreenTab } from '../../shell/screenTab'
 import { TransactionsLedger } from './TransactionsLedger'
 import { FINANCE_TAB_STATE_KEY, requestedFinanceTab } from './financeTabs'
 import './finance.css'
@@ -59,6 +60,8 @@ export function FinanceScreen() {
   const [selected, setSelected] = useState<string>(
     () => requestedFinanceTab(location.state, TAB_IDS) ?? 'overview',
   )
+  // The shell's Steward writes this tab into the entry under its sheet.
+  useScreenTab(FINANCE_TAB_STATE_KEY, selected)
   const navigate = useNavigate()
 
   // GATE 87 — the header photo opens Settings. Store the tab in THIS history

@@ -80,6 +80,29 @@ export function formatPercent(pct: number): string {
   return `${PCT.format(Math.abs(pct))}%`
 }
 
+/* ── The Steward's two precisions (R116-14, Gate 116) ─────────────────────────
+   Percentages follow the drawing: a share or a change in a sentence is a whole
+   percent ("27% less"), the allocation legend carries one decimal ("31.2%").
+   Both round HALF AWAY FROM ZERO on the magnitude, which is `Intl.NumberFormat`'s
+   default (`halfExpand`) applied to `Math.abs` — `2.5` prints "3%", `0.25` at one
+   decimal "0.3%". Pinned by `e2e/steward.spec.ts` N11. */
+
+const PCT_WHOLE = new Intl.NumberFormat('en-MY', { maximumFractionDigits: 0 })
+const PCT_TENTH = new Intl.NumberFormat('en-MY', {
+  minimumFractionDigits: 1,
+  maximumFractionDigits: 1,
+})
+
+/** `-26.65` -> `"27%"`, `87.47` -> `"87%"`, `12.5` -> `"13%"`. */
+export function formatPercentWhole(pct: number): string {
+  return `${PCT_WHOLE.format(Math.abs(pct))}%`
+}
+
+/** `31.18` -> `"31.2%"`, `0.25` -> `"0.3%"`, `3` -> `"3.0%"`. */
+export function formatPercentTenth(pct: number): string {
+  return `${PCT_TENTH.format(Math.abs(pct))}%`
+}
+
 /**
  * `-2.49` -> `"-2.49%"`. Used wherever the sign carries meaning that nothing
  * else on the row does.

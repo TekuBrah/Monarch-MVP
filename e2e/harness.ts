@@ -502,7 +502,9 @@ export interface PrepareStep {
   controlName: string
   /**
    * `click` presses it; `fill` types `value` into it; `chooseFiles` presses it
-   * and answers the OS file picker it raises with `value`.
+   * and answers the OS file picker it raises with `value`; `scrollToEnd` (Gate
+   * 116, R116-17) scrolls the control — itself a scroll region — to its end, and
+   * settles once it is there with `settlesOn` wholly in view.
    *
    * ── WHY `chooseFiles` CLICKS A BUTTON RATHER THAN TOUCHING THE INPUT ───────
    *
@@ -525,7 +527,7 @@ export interface PrepareStep {
    * which is not in the page and cannot be screenshotted by anything — never
    * actually opens.
    */
-  action: 'click' | 'fill' | 'chooseFiles'
+  action: 'click' | 'fill' | 'chooseFiles' | 'scrollToEnd'
   /**
    * The text to type (`fill`), or the repo-relative path of the file to hand to
    * the picker (`chooseFiles`). Meaningless for `click`.
@@ -3721,6 +3723,124 @@ export const STORE_STATES: WalkState[] = [
 ]
 
 /**
+ * THE MONARCH STEWARD — Gate 116 (Flow 3, Figma `1266:14407`). The sheet opens
+ * from the FAB over Home as a history entry (Decision 67 = J); every answer is
+ * reached through the app's own controls — a welcome chip, a follow-up chip, or
+ * text typed into the composer and sent — never by writing the thread.
+ *
+ * ONE STATE PER ANSWER KIND: the welcome, the spending answer (Figma
+ * `1266:14410`), the facts-only reduce answer, the week, the budgets, the goals,
+ * Q5's extra-amount arithmetic, the investment refusal (`1266:14412`), search
+ * (`1266:14411`) and the fallback. Each settles on the first received bubble's
+ * whole text, so a derivation that moved fails here before a baseline is taken.
+ * The refusal is taller than the sheet, so it has a second state scrolled to its
+ * end (R116-17): the second idea row and the adviser line.
+ */
+const STEWARD_FAB = '.mvp-shell__fab'
+const STEWARD_INPUT = '.mvp-steward__composer input'
+const STEWARD_SEND = '.mvp-steward__composer button'
+const STEWARD_ANSWER = '.mvp-steward__turn:last-child .mvp-steward__received .mn-chat-bubble:first-child'
+
+/** A chip, settling on the sent bubble that carries its label. */
+const stewardChip = (label: string): PrepareStep => ({
+  control: `button.mn-prompt-chip:has-text("${label}")`,
+  controlName: label,
+  action: 'click',
+  settlesOn: '.mvp-steward__turn:last-child .mn-chat-bubble--sent',
+  settlesText: label,
+})
+
+/** A step that settles on the newest answer's first bubble instead. */
+const settled = (step: PrepareStep, answer: string): PrepareStep => ({
+  ...step,
+  settlesOn: STEWARD_ANSWER,
+  settlesText: answer,
+})
+
+/** Typed text: fill the composer (nothing is sent yet), then press Send. */
+const stewardTyped = (text: string, answer: string): PrepareStep[] => [
+  {
+    control: STEWARD_INPUT,
+    controlName: 'Message Monarch Steward',
+    action: 'fill',
+    value: text,
+    settlesOn: '.mvp-steward__thread',
+    settlesText: '',
+  },
+  { control: STEWARD_SEND, controlName: 'Send', action: 'click', settlesOn: STEWARD_ANSWER, settlesText: answer },
+]
+
+const stewardState = (id: string, prepare: PrepareStep[]): WalkState => ({
+  route: '/',
+  tab: null,
+  overlay: {
+    id,
+    control: STEWARD_FAB,
+    controlLabel: 'Open Monarch Steward',
+    title: 'Monarch Steward',
+    prepare,
+  },
+})
+
+/**
+ * The seed's answers, as the sheet renders them — the first received bubble's
+ * whole text. Every figure is DERIVED (derive.ts), never copied from Figma; if
+ * the seed or a derivation moves, these move with it, and the settle fails.
+ */
+export const STEWARD_ANSWERS = {
+  spending:
+    'You spent 27% less than last month: RM 686.09 from 01 Sept - 12 Sept, against RM 935.33 from 01 Aug - 12 Aug.',
+  reduce:
+    'No category rose from 01 Aug - 12 Aug to 01 Sept - 12 Sept.Your budgets and what they cover are on the Budget tab. Open Budgets',
+  week:
+    'Most of it went on Groceries: RM 157.75 of the RM 180.35 you spent from 06 Sept - 12 Sept.Groceries87% of the weekRM 157.75Dining & Leisure13% of the weekRM 22.60',
+  budgets:
+    'Each budget, for its own dates:Monthly Budget30 Aug - 20 Sept 2025Limit RM 7,500.00RM 2,608.83 spent65% leftEntertainment30 Aug - 20 Sept 2025Limit RM 1,000.00RM 123.76 spent87% leftOpen Budgets',
+  goals:
+    'Bali Trip: RM 3,960.00 to go. At your auto-save of RM 250.00 a month, that takes 16 months from September 2026, after your 20 Dec target.Emergency Funds: RM 960.00 to go. At your average of RM 1,400.00 a month from June 2026 to August 2026, that takes 1 month from September 2026, before your 30 Jun 2027 target.',
+  extra:
+    'With RM 100.00 more a month, counting from September 2026:Bali Trip: 12 months instead of 16 months, after your 20 Dec target.Emergency Funds: still 1 month, before your 30 Jun 2027 target.An illustration of the arithmetic only, not a recommendation.',
+  refusal:
+    'I can’t give personalized investment advice, but I can help you explore options based on your goals and current holdings.Current Allocation:RM 481,038.84Fixed Deposit:31.2% • RM 150,000.00Stocks:20.5% • RM 98,476.23Crypto Wallets:22.3% • RM 107,354.02Unit Trust:10.8% • RM 52,150.00Cash:8.9% • RM 42,978.59PRS:2.5% • RM 12,000.00Gold:0.4% • RM 2,000.00Savings Goals:3.3% • RM 16,080.00Exploration ideasIncrease emergency savingsIncrease financial safety netLearn more in Monarch AcademyFor personal investment advice, speak to a licensed adviser.',
+  search:
+    'Here’s what you might be looking forTransactionsAeon Big29 Aug, 13:17-RM 316.78Bio Lab Laboratories14 Mar, 08:30-RM 268.00CryptocurrencyBitcoin0.098279 BTCRM 46,059.31+10.2%',
+  fallback:
+    'I couldn’t find “zzz” in your transactions, holdings or help topics. I can answer these questions about your Monarch data:Am I spending more than last month?Where did most of my money go this week?How is my budget looking so far?Will I reach my savings goal at this rate?What happens if I increase my monthly savings?How do I reduce this?',
+} as const
+
+/** Figma `1266:14412`'s typed question, with Decision 75's "I" fixed. */
+export const STEWARD_INVEST_QUESTION = 'I just received a bonus of 15,000. Where should I invest it?'
+
+export const STEWARD_STATES: WalkState[] = [
+  stewardState('steward', []),
+  stewardState('steward-spending', [settled(stewardChip('Am I spending more than last month?'), STEWARD_ANSWERS.spending)]),
+  stewardState('steward-reduce', [
+    stewardChip('Am I spending more than last month?'),
+    settled(stewardChip('How do I reduce this?'), STEWARD_ANSWERS.reduce),
+  ]),
+  stewardState('steward-week', [settled(stewardChip('Where did most of my money go this week?'), STEWARD_ANSWERS.week)]),
+  stewardState('steward-budgets', [settled(stewardChip('How is my budget looking so far?'), STEWARD_ANSWERS.budgets)]),
+  stewardState('steward-goals', [settled(stewardChip('Will I reach my savings goal at this rate?'), STEWARD_ANSWERS.goals)]),
+  stewardState('steward-extra', [
+    stewardChip('What happens if I increase my monthly savings?'),
+    settled(stewardChip('+RM 100.00 a month'), STEWARD_ANSWERS.extra),
+  ]),
+  stewardState('steward-refusal', stewardTyped(STEWARD_INVEST_QUESTION, STEWARD_ANSWERS.refusal)),
+  stewardState('steward-refusal-end', [
+    ...stewardTyped(STEWARD_INVEST_QUESTION, STEWARD_ANSWERS.refusal),
+    {
+      control: '.mvp-steward .mn-sheet__content',
+      controlName: 'Monarch Steward',
+      action: 'scrollToEnd',
+      settlesOn: '.mvp-steward__adviser',
+      settlesText: 'For personal investment advice, speak to a licensed adviser.',
+    },
+  ]),
+  stewardState('steward-search', stewardTyped('Bi', STEWARD_ANSWERS.search)),
+  stewardState('steward-fallback', stewardTyped('zzz', STEWARD_ANSWERS.fallback)),
+]
+
+/**
  * THE FULL WALK — every route, plus every NON-DEFAULT tab state of every route.
  *
  * The default state is deliberately expressed as `tab: null` rather than as the
@@ -3780,6 +3900,8 @@ export const WALK: WalkState[] = [
   // detail-sheet bodies.
   ...PAYEE_DETAILS_STATES,
   ...ACADEMY_STATES,
+  // Gate 116 — the Monarch Steward sheet, over Home. See `STEWARD_STATES`.
+  ...STEWARD_STATES,
 ]
 
 /**
@@ -4612,6 +4734,27 @@ export async function openOverlay(page: Page, overlay: OverlayState): Promise<vo
         target.click(),
       ])
       await chooser.setFiles(step.value)
+    } else if (step.action === 'scrollToEnd') {
+      // Gate 116 (R116-17). The DS Sheet's content region takes `role="group"`
+      // and the sheet's name only while it overflows, so the name check above
+      // already proved this is a region with something below its fold.
+      const room = await target.evaluate((el) => el.scrollHeight - el.clientHeight)
+      expect(
+        room,
+        `"${step.control}" has nothing to scroll, so "${overlay.id}" would capture it unscrolled`,
+      ).toBeGreaterThan(0)
+      await target.evaluate((el) => {
+        el.scrollTop = el.scrollHeight
+      })
+      await expect
+        .poll(() => target.evaluate((el) => Math.abs(el.scrollHeight - el.clientHeight - el.scrollTop)), {
+          message: `"${step.control}" did not stay scrolled to its end`,
+        })
+        .toBeLessThanOrEqual(1)
+      await expect(
+        page.locator(step.settlesOn),
+        `scrolled to the end, "${step.settlesOn}" is not wholly in view`,
+      ).toBeInViewport({ ratio: 0.99 })
     } else {
       await target.click()
     }
