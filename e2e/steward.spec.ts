@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import ts from 'typescript'
 import { BUDGETS } from '../src/data/budgets'
 import { CRYPTO_HOLDINGS } from '../src/data/accounts'
@@ -66,6 +66,7 @@ test('N1 the question set: five drawn chips in two groups, plus the follow-up; n
   expect(STEWARD.STEWARD_NAME).toBe('Monarch Steward')
   expect(STEWARD.STEWARD_OPEN_LABEL).toBe('Open Monarch Steward')
   expect(STEWARD.STEWARD_PLACEHOLDER).toBe('Ask about spending, or search')
+  expect(STEWARD.STEWARD_SUGGESTIONS_LABEL).toBe('Suggested questions')
   // Decision 68 = L: the word appears only where the disclosure says Steward is NOT one.
   for (const label of [STEWARD.STEWARD_NAME, STEWARD.STEWARD_OPEN_LABEL, STEWARD.STEWARD_PLACEHOLDER, STEWARD.STEWARD_INPUT_LABEL]) {
     expect(label).not.toMatch(/\bAI\b/)
@@ -317,6 +318,7 @@ test('N10 the data module’s answer copy carries no instruction (Decision 70)',
     STEWARD.STEWARD_BUDGETS_LINK,
     STEWARD.STEWARD_INCREASE_INTRO,
     STEWARD.STEWARD_ILLUSTRATION_NOTE,
+    STEWARD.STEWARD_SUGGESTIONS_LABEL,
     ...Object.values(STEWARD_ANSWERS),
   ]
   for (const text of said) expect(instructionsIn(text), text).toEqual([])
@@ -402,7 +404,7 @@ for (const how of ['close', 'Escape', 'scrim'] as const) {
   })
 }
 
-test('B3 a chip’s text becomes the sent bubble, the answer is derived, and focus stays in the composer', async ({ page }) => {
+test('B3 a chip’s text becomes the sent bubble, the answer is derived, and a clicked chip leaves focus on the thread', async ({ page }) => {
   await gotoRoute(page, '/', 'light')
   await openSteward(page)
   await expect(thread(page)).toHaveAttribute('aria-live', 'polite')
@@ -411,7 +413,7 @@ test('B3 a chip’s text becomes the sent bubble, the answer is derived, and foc
   const turn = page.locator('.mvp-steward__turn').last()
   await expect(turn.locator('.mn-chat-bubble--sent')).toHaveText('Am I spending more than last month?')
   await expect(turn.locator('.mvp-steward__received .mn-chat-bubble').first()).toHaveText(STEWARD_ANSWERS.spending)
-  await expect(composer(page)).toBeFocused()
+  await expect(thread(page)).toBeFocused()
   // The welcome gives way to the thread; the drawn follow-ups follow the answer.
   await expect(page.getByRole('heading', { name: 'Hi, I’m your Steward' })).toHaveCount(0)
   await expect(turn.getByRole('button', { name: 'View my transactions' })).toBeVisible()
@@ -972,4 +974,196 @@ test('B27 keeping the tab in step replaces the entry: nothing else in it changes
   await expect(page.locator('.mvp-finance')).toHaveAttribute('data-kept', 'yes')
   expect(await historyIndex(page)).toBe(index)
   expect(await page.evaluate(() => history.length)).toBe(length)
+})
+
+/* ── Gate 117: a tapped chip opens no keyboard (R117-1), and readable suggestion chips (Decision 76 = B) ── */
+
+/** Every way a chip is met: on the welcome, under an answer, under the fallback, and Q5's amounts. */
+const CHIP_FAMILIES = [
+  { family: 'welcome', typed: null, chip: 'How is my budget looking so far?' },
+  { family: 'follow-up', typed: 'Am I spending more than last month?', chip: 'How do I reduce this?' },
+  { family: 'fallback', typed: 'zzz', chip: 'Where did most of my money go this week?' },
+  { family: 'amount', typed: 'What happens if I increase my monthly savings?', chip: '+RM 250.00 a month' },
+] as const
+type ChipFamily = (typeof CHIP_FAMILIES)[number]
+
+const TEXT_FIELDS = 'input, textarea, select, [contenteditable]'
+const turns = (page: Page) => page.locator('.mvp-steward__turn')
+const suggestions = (within: Locator) => within.getByRole('group', { name: 'Suggested questions' })
+
+/**
+ * Opens the sheet, asks the family's opening question if it has one, and returns its chip and the turn count. The
+ * question is typed, or (`'chip'`) tapped on the welcome. The keyboard tests must not type first where they can avoid
+ * it: a typed send already asks for the composer, so it would pass for a chip whose activation was never read. The
+ * fallback exists only after a typed miss, so it is always typed.
+ */
+async function chipFor(page: Page, f: ChipFamily, opener: 'typed' | 'chip' = 'typed'): Promise<{ chip: Locator; count: number }> {
+  await gotoRoute(page, '/', 'light')
+  await openSteward(page)
+  if (f.typed !== null && opener === 'chip' && f.family !== 'fallback') {
+    await SHEET(page).getByRole('button', { name: f.typed, exact: true }).tap()
+    await expect(thread(page)).toBeFocused()
+  } else if (f.typed !== null) {
+    await ask(page, f.typed)
+    await expect(composer(page)).toBeFocused()
+  }
+  const chip = SHEET(page).getByRole('button', { name: f.chip, exact: true })
+  await expect(chip).toHaveCount(1)
+  return { chip, count: await turns(page).count() }
+}
+
+/** The chip was really activated: one more turn, headed by the chip's own words. */
+async function asked(page: Page, label: string, before: number): Promise<void> {
+  await expect(turns(page)).toHaveCount(before + 1)
+  await expect(lastTurn(page).locator('.mn-chat-bubble--sent')).toHaveText(label)
+}
+
+/** Records every text field that takes focus from now on: on a phone even a passing focus opens the keyboard. */
+async function watchTextFocus(page: Page): Promise<void> {
+  await page.evaluate((fields) => {
+    const seen: string[] = []
+    ;(window as unknown as { textFocus: string[] }).textFocus = seen
+    document.addEventListener(
+      'focusin',
+      (event) => {
+        const el = event.target as Element
+        if (el.matches(fields)) seen.push(el.getAttribute('aria-label') ?? el.tagName)
+      },
+      true,
+    )
+  }, TEXT_FIELDS)
+}
+const textFocusSeen = (page: Page) => page.evaluate(() => (window as unknown as { textFocus: string[] }).textFocus)
+
+/** Held, not merely reached (R92-24): no loss of focus from the target over 400 ms, and it still has it. */
+async function heldFor400ms(target: Locator): Promise<void> {
+  await expect(target).toBeFocused()
+  const losses = await target.evaluate(
+    (el) =>
+      new Promise<number>((done) => {
+        let lost = 0
+        el.addEventListener('focusout', () => (lost += 1))
+        setTimeout(() => done(lost), 400)
+      }),
+  )
+  expect(losses).toBe(0)
+  await expect(target).toBeFocused()
+}
+
+for (const f of CHIP_FAMILIES) {
+  for (const how of ['tap', 'click'] as const) {
+    test(`B28 a ${how} on a ${f.family} chip opens no keyboard: no text field takes focus, and the thread holds it`, async ({ page }) => {
+      const { chip, count } = await chipFor(page, f)
+      await watchTextFocus(page)
+      if (how === 'tap') await chip.tap()
+      else await chip.click()
+      await asked(page, f.chip, count)
+      await heldFor400ms(thread(page))
+      expect(await textFocusSeen(page)).toEqual([])
+      expect(await page.evaluate((fields) => document.activeElement!.matches(fields), TEXT_FIELDS)).toBe(false)
+    })
+  }
+
+  for (const key of ['Enter', 'Space'] as const) {
+    test(`B29 ${key} on a ${f.family} chip puts focus in the composer and holds it`, async ({ page }) => {
+      const { chip, count } = await chipFor(page, f, 'chip')
+      await chip.focus()
+      await page.keyboard.press(key)
+      await asked(page, f.chip, count)
+      await heldFor400ms(composer(page))
+    })
+  }
+}
+
+test('B30 a typed send keeps focus in the composer, by Enter and by the Send button, after a tapped chip too', async ({ page }) => {
+  await gotoRoute(page, '/', 'light')
+  await openSteward(page)
+  // A tapped chip before each typed send, so the send has to take focus back.
+  await SHEET(page).getByRole('button', { name: 'How is my budget looking so far?' }).tap()
+  await heldFor400ms(thread(page))
+  await composer(page).tap()
+  await composer(page).fill('zzz')
+  await composer(page).press('Enter')
+  await expect(turns(page)).toHaveCount(2)
+  await heldFor400ms(composer(page))
+  await SHEET(page).getByRole('button', { name: 'Where did most of my money go this week?' }).tap()
+  await heldFor400ms(thread(page))
+  await composer(page).tap()
+  await composer(page).fill('Bi')
+  await SHEET(page).getByRole('button', { name: 'Send' }).tap()
+  await expect(turns(page)).toHaveCount(4)
+  await heldFor400ms(composer(page))
+})
+
+test('B31 the thread draws no ring, even when a chip a keyboard had focused is then clicked', async ({ page }) => {
+  await gotoRoute(page, '/', 'light')
+  await openSteward(page)
+  const chip = SHEET(page).getByRole('button', { name: 'Am I spending more than last month?' })
+  await page.keyboard.press('Tab')
+  await expect(chip).toBeFocused()
+  await chip.click()
+  await expect(thread(page)).toBeFocused()
+  const ring = await thread(page).evaluate((el) => [el.matches(':focus-visible'), getComputedStyle(el).outlineStyle])
+  // The platform carries the keyboard's focus-visible onto the thread; the style still draws nothing.
+  expect(ring).toEqual([true, 'none'])
+})
+
+test('B32 Decision 76: suggestions are tinted blue chips under the reply, at the end, in one group "Suggested questions"', async ({ page }) => {
+  await gotoRoute(page, '/', 'light')
+  await openSteward(page)
+  // The welcome keeps its own chips and is not a suggestion group.
+  await expect(page.locator('.mvp-steward__welcome .mn-prompt-chip--tinted.mn-prompt-chip--fill')).toHaveCount(5)
+  await expect(page.locator('.mvp-steward__welcome .mn-prompt-chip--green')).toHaveCount(2)
+  await expect(suggestions(SHEET(page))).toHaveCount(0)
+  const amounts = ['+RM 100.00 a month', '+RM 250.00 a month', '+RM 500.00 a month']
+  const six = [...STEWARD.STEWARD_QUESTION_GROUPS.flatMap((g) => g.questions), STEWARD.STEWARD_REDUCE_QUESTION].map((q) => q.label)
+  expect(six).toHaveLength(6)
+  const check = async (expected: string[]) => {
+    const turn = lastTurn(page)
+    const group = suggestions(turn)
+    await expect(group).toHaveCount(1)
+    await expect(group.getByRole('button')).toHaveText(expected)
+    // Every chip of the turn is in the group, and none is inside a bubble.
+    await expect(turn.locator('.mn-prompt-chip')).toHaveCount(expected.length)
+    await expect(turn.locator('.mn-chat-bubble .mn-prompt-chip')).toHaveCount(0)
+    for (const chip of await group.getByRole('button').all()) {
+      await expect(chip).toHaveClass(/(^| )mn-prompt-chip--tinted( |$)/)
+      await expect(chip).toHaveClass(/(^| )mn-prompt-chip--blue( |$)/)
+      await expect(chip).not.toHaveClass(/--(outline|fill)/)
+    }
+    // Below the reply, hugging their words, each ending where the turn ends.
+    const edges = await turn.evaluate((el) => {
+      const box = el.getBoundingClientRect()
+      const reply = el.querySelector('.mvp-steward__received')!.getBoundingClientRect()
+      const chips = [...el.querySelectorAll('.mn-prompt-chip')].map((c) => ({ ...c.getBoundingClientRect().toJSON(), text: c.textContent! }))
+      return {
+        below: chips.every((c) => c.top >= reply.bottom),
+        end: chips.map((c) => Math.round(Math.abs(box.right - c.right))),
+        // A long question wraps at the full width; a short one stays as wide as its words.
+        hug: chips.filter((c) => c.text.length < 25).every((c) => c.width < box.width - 1),
+      }
+    })
+    expect(edges.below, 'every chip is below the reply').toBe(true)
+    expect(edges.end).toEqual(expected.map(() => 0))
+    expect(edges.hug, 'the chips hug their words').toBe(true)
+  }
+  const cases: [string, string[]][] = [
+    ['Am I spending more than last month?', ['View my transactions', 'How do I reduce this?']],
+    ['How do I reduce this?', ['View my transactions']],
+    ['Where did most of my money go this week?', ['View my transactions']],
+    ['Will I reach my savings goal at this rate?', ['What happens if I increase my monthly savings?']],
+    ['zzz', six],
+    ['What happens if I increase my monthly savings?', amounts],
+  ]
+  for (const [text, expected] of cases) {
+    await ask(page, text)
+    await check(expected)
+  }
+  // The amount answer offers the amounts again.
+  await SHEET(page).getByRole('button', { name: '+RM 250.00 a month' }).click()
+  await check(amounts)
+  // Older turns: the fallback keeps its six (its sentence points at them); no other older turn keeps any.
+  const older = turns(page).filter({ has: page.locator('.mn-chat-bubble--sent', { hasText: 'zzz' }) })
+  await expect(suggestions(older).getByRole('button')).toHaveText(six)
+  await expect(suggestions(SHEET(page))).toHaveCount(2)
 })

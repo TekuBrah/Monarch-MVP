@@ -21374,6 +21374,9 @@ label.** Every answer is a deterministic derivation over the user's own records,
   8 between received bubbles (`1266:14410`). **Follow-up chips are outline `PromptChip`s and show on the latest turn only**
   (R116-9). After a send the content scrolls so the new turn starts at the thread's top padding, and focus returns to the
   composer input (`preventScroll`).
+- **Superseded in part at Gate 117 (R117-1 and Decision 76):** focus goes to the composer only after a typed send or
+  a chip activated by keyboard, otherwise to the thread; follow-up chips are tinted blue. See "Steward polish
+  (Gate 117)" below.
 - **Composer:** a DS `Field` ("Message Monarch Steward", placeholder "Ask about spending, or search" — Decision 71's
   meaning, R116-16's words)
   and a tertiary send `IconButton` ("Send", disabled when the field is empty). No mic. A `<form>`, so Enter sends.
@@ -21574,3 +21577,105 @@ first entry while they show.
 "Would be G97" or lists only G95 and G96. The R116-19 addendum opens **G97** (no inverted, spending sense on the DS
 `TrendIndicator` / `ListItem` trend); that later ruling stands. `FLOW-3-COMPLETION.md` is an outline and was not edited
 here. **Next free: section `2be`, gap `G98`, Teku decision 76.**
+
+## Steward polish — no keyboard on a chip tap, readable suggestion chips (Gate 117)
+
+No DS re-pin — **v2.18.0 throughout**, and no DS file was written. One subject: two findings from Teku's phone walk of
+Flow 3 (Android, 30 Nov 2026). **|WALK| unchanged, baselines 632 -> 632 (28 changed, 0 added, 0 deleted), tests 2031 ->
+2050 in 57 files.** No schema change (stays 6), no stored field, no `seedFingerprint` change: no tester is reset. Phase A
+(`D:\Claude\_handoffs\gate117-phaseA\`) built and measured it in a census. Register `2be` carries the decision, the
+ruling, the contrast table and the findings. **Teku does every git write.**
+
+### R117-1 — a chip never opens the phone keyboard (supersedes part of R116-2)
+
+Gate 116 moved focus to the composer after every send. On a phone, a focused text field opens the on-screen keyboard,
+which covered half the answer just asked for. Now:
+
+| how the turn was asked | focus goes to |
+|---|---|
+| typed (Enter, or the Send button) | the composer (the keyboard is already open) |
+| a chip from a keyboard (Enter or Space) | the composer (a hardware keyboard opens nothing) |
+| a chip clicked or tapped | the thread (`role="log"`, `tabIndex={-1}`, no ring) |
+
+It covers every chip in the sheet: welcome, follow-up, fallback and amount.
+
+- **Detection is the click's `detail`**, read by `onClickCapture` on the sheet body (the Gate 89-B shape). Measured in
+  Chromium: a mouse click `detail 1` / `pointerType "mouse"`, a touch tap `detail 1` / `"touch"`, Enter and Space
+  `detail 0` / `""`. A script's `element.click()` also reads `detail 0`, so **an activation synthesised by assistive
+  technology is treated as keyboard** (not measured with a screen reader; register `2be`).
+- **The thread carries the focus**, not the new answer: it is always rendered and has a name. `.mvp-steward__thread:focus
+  { outline: none }` is load-bearing: Chromium carries `:focus-visible` onto it when the clicked chip had keyboard focus.
+- `focus({ preventScroll: true })` in both branches; the scroll-to-turn effect is unchanged.
+
+### Decision 76 = B — suggestion chips are tinted blue, below the reply, one named group
+
+Teku, delegated, 30 Nov 2026. Every suggestion chip that is not on the welcome is `PromptChip variant="tinted"
+tint="blue"`, hug width (the welcome's style, which Teku reads easily). Each set sits below the reply, right-aligned,
+in `role="group"` named **"Suggested questions"** (`STEWARD_SUGGESTIONS_LABEL`). **The fallback's six left the bubble**;
+the bubble keeps its sentence. **Figma's outline chips on `1266:14410` are overridden** (a recorded deviation). The
+welcome is untouched. No DS change: the variant ships in v2.18.0.
+
+**Which turns keep chips is unchanged:** follow-ups show on the latest turn only (R116-9); the fallback's six stay with
+their own turn, as they did inside its bubble, because its sentence ("I can answer these questions…") points at them.
+
+### Contrast, measured rendered at 375 and 430 (computed colours, confirmed on pixels)
+
+| | light | dark |
+|---|---|---|
+| chip text on its fill | 9.76 | 9.14 |
+| chip border against the sheet | 1.26 | **1.00** (invisible, G95) |
+| chip fill against the sheet | 1.14 | 1.12 |
+| focus ring against the sheet | 4.49 | 3.37 |
+| before: outline text inside the fallback's bubble | 5.87 | 4.58 |
+| before: outline border inside the fallback's bubble | 4.11 | 2.48 |
+
+The text and the focus ring pass. **The chip's edge is under 3:1 in both themes** (the same as the welcome's chips);
+recorded as a finding, not changed.
+
+### Tests and baselines
+
+`e2e/steward.spec.ts` 45 -> **64**: B28 (a tap and a click on each of four chip families: no text field takes focus
+at any point, and the thread holds it over 400 ms), B29 (Enter and Space on each family land in the composer and hold),
+B30 (typed sends keep the composer, after a tapped chip), B31 (no ring), B32 (tinted blue, below, at the end, hugging,
+one named group per set, which turns keep them). **B29 asks its opening question by chip where it can**: a typed
+opening send already asks for the composer, and in the first mutation run a B29 set up that way passed with chip
+activations never read. Test setup that leaves the state under test already satisfied proves nothing. B3's focus assertion now reads the thread; `STEWARD_ANSWERS.fallback`
+is the sentence alone; N1 and N10 read the new label.
+
+**28 baselines changed, predicted by name before the run**: `index-steward-{spending,reduce,week,budgets,goals,extra,
+fallback}` at both widths and themes. The six chip-reached states lose the composer's focus border; the states with
+chips show them tinted. The welcome, both refusal states and search are byte-identical, as are all other 604 files.
+
+**Where the sheet is below its cap, a chip-reached state now sits 2px lower.** The composer is no longer focused, and a
+focused DS `Field` is 2px taller (46 -> 48; register `2be`, proposed as G98). The thread is otherwise identical row for
+row. The fallback moves further, because its chips left the bubble (sheet top 191 -> 215 at 375, 239 -> 247 at 430).
+Digest after the mint (filesystem form): **`e83a9486fd875bfa911870e743e7f60263adc49eadebe5706e26a74000b278bc`**.
+
+### Verification (Phase A, census)
+
+- Preflight: ports free; the census server served the changed modules and the DS from the census clone; warmed.
+- Pre-mint (`visual.spec.ts` only): **28 failed / 604 passed**, name for name with the prediction, all pixel diffs,
+  npm exit 1, 0 `writing actual`.
+- Mint: an exact, escaped, `$`-anchored `-g` of the 28 titles (dry run: 28): 28 passed, 56 write lines. 28 changed, 604
+  byte-identical. All 28 opened.
+- First round (census `2ada65f0`): spec three times 64 / 64, full run 2050 passed. **One mutation survived:** with chip
+  activations never read (M7), B29's follow-up case still passed, because its typed opening send had already asked for
+  the composer. B29 was fixed (test-only, census `3912070e`), two mutations were added (M22, M23), and everything below
+  was re-run on that tree.
+- Mutations: the syntax-error negative control **refused**, a comment-only control passed, then **M1–M23 proved, 37 proof
+  runs** — each one test, failing on an assertion at its planned line, restored byte-identically and re-passed.
+- `e2e/steward.spec.ts` three times: **64 passed** each (2.5 min).
+- One full run: **2050 passed / 0 failed** (1.5 h), exit 0, 0 `writing actual`, 632 PNGs, digest unchanged after every
+  run; census clean.
+
+**Next free: section `2bf`, gap `G98`, Teku decision `77`.**
+
+### Gate 117 Phase A forks (review thread, 1 Dec 2026; overturnable)
+
+- R117-2 (F1) A chip activated by assistive technology reads click detail 0 and focuses the composer, like a keyboard activation; accepted for screen-reader users. A TalkBack check is optional in the walk.
+- R117-3 (F2, F3, F6) Older fallback turns keep their chips; a tapped chip sends focus to the thread (role="log", tabIndex -1, no ring); tapping a bubble may focus the thread. Accepted as built.
+- R117-4 (F4) "View my transactions" stays inside the "Suggested questions" group as a suggested next step.
+- R117-5 (F5) G99 is opened (DS round): the tinted PromptChip's edge is under 3:1 against the sheet (1.26 light; 1.00 dark, the G95 family). Its text passes at 9.76 / 9.14.
+- R117-6 (F7) The pre-mint ran the visual spec only; the full run after the mint covers the rest. Accepted.
+- R117-7 G98 is opened (DS round): a focused DS Field with auto height grows 2px (border 1px to 2px with no padding compensation, Field.css:116-123), so the Steward sheet moves 2px. The same family as G90.
+- R117-8 This supersedes the next-free line above: next free gap G100; next free Teku decision 77.

@@ -73,3 +73,16 @@ census and must be re-derived before it is copied into the finished record.
 | 114 | MVP (no commit) | the Flow 3 investigation |
 | 115 | DS | v2.18.0: `ai` tone, `PromptChip`, `ChatBubble`, three tints (G91–G93) |
 | 116 | MVP | the Steward; DS v2.18.0 `[to fill: Phase B and commit]` |
+
+## Addendum — Gate 117 (30 Nov 2026): polish from the phone walk
+
+Insert-only; the outline above is left as drafted. `CLAUDE.md` "Steward polish (Gate 117)" and register `2be` carry the
+detail.
+
+- **R117-1** (supersedes part of R116-2): a typed send, or a chip from a keyboard, puts focus in the composer; a clicked
+  or tapped chip puts it on the thread, so no phone keyboard opens over the answer.
+- **Decision 76 = B:** suggestion chips are tinted blue, below the reply, one group "Suggested questions"; the
+  fallback's six left the bubble. §7's "follow-up" chips are no longer Figma's outline (`1266:14410`, a deviation).
+- Figures: tests 2050 in 57 files, `e2e/steward.spec.ts` 64; 632 baselines, 28 changed.
+- Open: the tinted chip's edge under 3:1 (G95 in dark); assistive-technology activation reads as keyboard; a focused
+  DS `Field` is 2px taller, so the sheet moves 2px with the composer's focus (register `2be`, proposed as G98).

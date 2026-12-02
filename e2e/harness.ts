@@ -3804,8 +3804,9 @@ export const STEWARD_ANSWERS = {
     'I can’t give personalized investment advice, but I can help you explore options based on your goals and current holdings.Current Allocation:RM 481,038.84Fixed Deposit:31.2% • RM 150,000.00Stocks:20.5% • RM 98,476.23Crypto Wallets:22.3% • RM 107,354.02Unit Trust:10.8% • RM 52,150.00Cash:8.9% • RM 42,978.59PRS:2.5% • RM 12,000.00Gold:0.4% • RM 2,000.00Savings Goals:3.3% • RM 16,080.00Exploration ideasIncrease emergency savingsIncrease financial safety netLearn more in Monarch AcademyFor personal investment advice, speak to a licensed adviser.',
   search:
     'Here’s what you might be looking forTransactionsAeon Big29 Aug, 13:17-RM 316.78Bio Lab Laboratories14 Mar, 08:30-RM 268.00CryptocurrencyBitcoin0.098279 BTCRM 46,059.31+10.2%',
+  // Gate 117: the six question chips sit below the bubble, so it is the sentence alone.
   fallback:
-    'I couldn’t find “zzz” in your transactions, holdings or help topics. I can answer these questions about your Monarch data:Am I spending more than last month?Where did most of my money go this week?How is my budget looking so far?Will I reach my savings goal at this rate?What happens if I increase my monthly savings?How do I reduce this?',
+    'I couldn’t find “zzz” in your transactions, holdings or help topics. I can answer these questions about your Monarch data:',
 } as const
 
 /** Figma `1266:14412`'s typed question, with Decision 75's "I" fixed. */

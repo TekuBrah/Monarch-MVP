@@ -6133,6 +6133,8 @@ From the Gate 116 prompt:
   meaning; their gate numbers are void.
 - **R116-2** Accessibility: the thread is `role="log"` (polite); focus stays in the composer after sending; chips are
   buttons; a chip's text becomes the sent bubble.
+  - **Superseded in part at Gate 117 (R117-1, §2be):** focus stays in the composer only after a typed send or a chip
+    activated by keyboard; a clicked or tapped chip moves it to the thread.
 - **R116-3** "Decision 4A" verified on disk: it is Gate 85's Decision 4 (the date chips stay anchored on the newest
   ledger row after persisted writes); the anchor itself is Gate 41's `ledgerNow`. Decision 65 stands either way.
 - **R116-4** The FAB stays on `/`, `/finance`, `/more` and `/academy` and opens the sheet. The sheet is a history entry
@@ -6261,3 +6263,67 @@ fix before the commit"). No new number is used.
   `e2e/transfer.spec.ts` B13–B15. §2bd states no tally, so none is restated.
 - **G97 is open** (R116-19). The "Would be G97 … not opened" wording above, and this section's heading naming only G95
   and G96, predate that ruling. Next free gap **G98**, next free Teku decision **76**, next free section **`2be`**.
+
+## 2be. Status at MVP Gate 117 (2026-11-30) — Steward polish from the phone walk; Decision 76 recorded; R117-1
+
+No DS change: v2.18.0 throughout. Two findings from Teku's phone walk of Flow 3 (Android, 30 Nov 2026). See `CLAUDE.md`
+"Steward polish (Gate 117)" for the build.
+
+### Decision 76 = B (Teku, delegated, 30 Nov 2026)
+
+Tinted blue suggestion chips, placed under the reply, as one group labelled "Suggested questions". Every suggestion chip
+that is not on the welcome uses `PromptChip variant="tinted" tint="blue"`, hug width, right-aligned, below the reply
+bubble, never inside it; the fallback's six move out of the bubble and the bubble keeps its sentence. **Deviation from
+Figma:** `1266:14410` draws the follow-ups outline. No DS change.
+
+### R117-1 (review thread, overturnable) — a tapped chip opens no keyboard
+
+A typed send keeps focus in the composer. A chip activated by pointer or touch moves focus to the thread
+(`role="log"`, `tabIndex={-1}`, no visible ring), so it is not lost and no on-screen keyboard opens. A chip activated by
+keyboard (the click's `detail === 0`) moves focus to the composer, because a hardware keyboard opens nothing. It covers
+the welcome, follow-up, fallback and amount chips. **It supersedes R116-2's "focus stays in the composer after
+sending"**; the rest of R116-2 stands.
+
+### Contrast, rendered, at 375 and 430 (computed colours composited, confirmed on pixels)
+
+| pair | light | dark | bar |
+|---|---|---|---|
+| suggestion text `#363c43` / `#cfd5dc` on fill `#e6f1ff` / `#022c66` | 9.76 | 9.14 | 4.5 passes |
+| chip border `#e5e5e5` / `#262626` against the sheet | 1.26 | 1.00 | under 3.0 |
+| chip fill against the sheet `#ffffff` / `#262626` | 1.14 | 1.12 | under 3.0 |
+| chip border against its own fill | 1.10 | 1.12 | — |
+| focus ring `#046eff` against the sheet | 4.49 | 3.37 | 3.0 passes |
+| welcome, blue (unchanged): text on fill / border / fill | 9.76 / 1.26 / 1.14 | 9.14 / 1.00 / 1.12 | — |
+| welcome, green (unchanged): text on fill / border / fill | 9.31 / 1.26 / 1.20 | 6.96 / 1.00 / 1.47 | — |
+| Gate 116 outline on the sheet: text / border | 6.42 / 4.49 | 6.22 / 3.37 | — |
+| Gate 116 outline inside the fallback's bubble: text / border | 5.87 / 4.11 | 4.58 / 2.48 | — |
+
+**Finding (not fixed): the tinted chip's edge is under 3:1 in both themes**, and in dark its border is invisible on the
+sheet (G95). The chips are identified by their text, which passes; WCAG 1.4.11 does not require a visible boundary
+where the text identifies the control, so this is recorded for the DS round rather than treated as a failure. The ring
+against the chip's fill reads 3.93 / 3.01; it is not adjacent to the fill (a 2px gap shows the sheet).
+
+### Findings recorded here (not gaps)
+
+- A script-synthesised click (`element.click()`) reads `detail 0`, like Enter and Space, so an activation synthesised
+  by assistive technology would focus the composer. Not measured with a screen reader or on WebKit.
+- Tapping the Send button moves focus from the composer to the button and back within the same task (measured, unchanged
+  from Gate 116).
+- "View my transactions" is an action, and sits in the group named "Suggested questions".
+- **Found on the way (proposed as G98, not opened):** a focused DS `Field` with auto height grows 2px (the composer is
+  46 at rest, 48 focused). `Field.css:116-123` widens the border from 1px to 2px with no padding compensation; its comment
+  says `border-box` keeps the box stable, which holds only at a fixed height. So the Steward sheet sits 2px higher while
+  the composer is focused, and after a tapped chip it now sits 2px lower than in the Gate 116 captures (below the cap;
+  panel top 283 -> 285 at 375, 331 -> 333 at 430, in the goals state). Same family as G90 (`Select`).
+
+**Next free: section `2bf`, gap `G98`, Teku decision `77`.**
+
+### Gate 117 Phase A forks (review thread, 1 Dec 2026; overturnable)
+
+- R117-2 (F1) A chip activated by assistive technology reads click detail 0 and focuses the composer, like a keyboard activation; accepted for screen-reader users. A TalkBack check is optional in the walk.
+- R117-3 (F2, F3, F6) Older fallback turns keep their chips; a tapped chip sends focus to the thread (role="log", tabIndex -1, no ring); tapping a bubble may focus the thread. Accepted as built.
+- R117-4 (F4) "View my transactions" stays inside the "Suggested questions" group as a suggested next step.
+- R117-5 (F5) G99 is opened (DS round): the tinted PromptChip's edge is under 3:1 against the sheet (1.26 light; 1.00 dark, the G95 family). Its text passes at 9.76 / 9.14.
+- R117-6 (F7) The pre-mint ran the visual spec only; the full run after the mint covers the rest. Accepted.
+- R117-7 G98 is opened (DS round): a focused DS Field with auto height grows 2px (border 1px to 2px with no padding compensation, Field.css:116-123), so the Steward sheet moves 2px. The same family as G90.
+- R117-8 This supersedes the next-free line above: next free gap G100; next free Teku decision 77.

@@ -152,6 +152,9 @@ export function stewardFallback(query: string): string {
   return `I couldn’t find “${query}” in your transactions, holdings or help topics. I can answer these questions about your Monarch data:`
 }
 
+/** Gate 117: the accessible name of each set of suggestion chips under a reply. */
+export const STEWARD_SUGGESTIONS_LABEL = 'Suggested questions'
+
 /** Under the budget answer and the reduce answer: the link to the Budget tab. */
 export const STEWARD_BUDGETS_LINK = 'Open Budgets'
 

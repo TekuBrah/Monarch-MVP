@@ -75,6 +75,12 @@
   padding-top: var(--brand-scale-800); /* 32 */
 }
 
+/* R117-1: after a tapped chip the thread takes focus (so focus is not lost and no
+   on-screen keyboard opens). It is not a control, so it draws no ring. */
+.mvp-steward__thread:focus {
+  outline: none;
+}
+
 .mvp-steward__turn {
   display: flex;
   flex-direction: column;
@@ -92,13 +98,6 @@
   flex-direction: column;
   align-items: flex-end;
   gap: var(--brand-scale-200); /* 8 */
-}
-
-.mvp-steward__fallback-chips {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--brand-scale-200);
 }
 
 /* The refusal and search bubbles space their parts 16 apart (R115-9: a

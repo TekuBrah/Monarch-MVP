@@ -13,7 +13,15 @@ import {
   TrendIndicator,
 } from '@monarch/design-system'
 import type { ChartHue } from '@monarch/design-system'
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type MouseEvent,
+  type ReactNode,
+} from 'react'
 import { useAccounts } from '../accounts/AccountsProvider'
 import { TransactionMark } from '../components/TransactionMark'
 import {
@@ -39,6 +47,7 @@ import {
   STEWARD_SEARCH_INTRO,
   STEWARD_SEND_LABEL,
   STEWARD_SUBTITLE,
+  STEWARD_SUGGESTIONS_LABEL,
   STEWARD_THREAD_LABEL,
   STEWARD_VIEW_TRANSACTIONS,
   stewardFallback,
@@ -96,8 +105,13 @@ export interface StewardTarget {
  * composes them. Undrawn answers reuse the drawn answer's parts.
  *
  * THE THREAD IS `role="log"` (polite), always rendered so additions announce;
- * chips are buttons; a chip's text becomes the sent bubble; focus stays in the
- * composer after sending.
+ * chips are buttons; a chip's text becomes the sent bubble.
+ *
+ * FOCUS AFTER A TURN (R117-1, Gate 117; supersedes that part of R116-2). A phone
+ * opens its on-screen keyboard when a text field takes focus, over the answer
+ * just asked for. So only a typed send, or a chip activated from a keyboard,
+ * puts focus in the composer; a clicked or tapped chip leaves it on the thread,
+ * which is not a control and draws no ring.
  * ─────────────────────────────────────────────────────────────────────────────
  */
 export function StewardSheet({
@@ -113,15 +127,24 @@ export function StewardSheet({
   const { turns, askIntent, askText, askExtra } = useSteward()
   const [draft, setDraft] = useState('')
   const inputBox = useRef<HTMLFormElement>(null)
+  const threadBox = useRef<HTMLDivElement>(null)
   const latest = useRef<HTMLDivElement>(null)
   const lastSeen = useRef(0)
+  // Where focus goes when the next turn arrives; set by the act that asks.
+  const focusNext = useRef<'composer' | 'thread'>('thread')
 
   const focusComposer = () => {
     inputBox.current?.querySelector('input')?.focus({ preventScroll: true })
   }
 
-  // A new turn: bring its question to the top of the scroll region and keep
-  // focus in the composer. Scrolls the SHEET'S content only — never the page.
+  // A click says how it was made: pointer and touch taps count their clicks
+  // (`detail` 1 or more), while Enter or Space on a button arrives with 0.
+  const noteActivation = (event: MouseEvent) => {
+    focusNext.current = event.detail === 0 ? 'composer' : 'thread'
+  }
+
+  // A new turn: bring its question to the top of the scroll region and place
+  // focus (R117-1). Scrolls the SHEET'S content only — never the page.
   useLayoutEffect(() => {
     if (!isOpen) return
     const newest = turns[turns.length - 1]
@@ -133,7 +156,8 @@ export function StewardSheet({
     }
     if (newest.id !== lastSeen.current) {
       lastSeen.current = newest.id
-      focusComposer()
+      if (focusNext.current === 'composer') focusComposer()
+      else threadBox.current?.focus({ preventScroll: true })
     }
   }, [turns, isOpen])
 
@@ -144,6 +168,8 @@ export function StewardSheet({
   const send = (event: FormEvent) => {
     event.preventDefault()
     if (draft.trim() === '') return
+    // Typing: the keyboard is already open, so it stays.
+    focusNext.current = 'composer'
     askText(draft)
     setDraft('')
   }
@@ -178,9 +204,16 @@ export function StewardSheet({
         </form>
       }
     >
-      <div className="mvp-steward__body">
+      <div className="mvp-steward__body" onClickCapture={noteActivation}>
         {turns.length === 0 && <Welcome onAsk={askIntent} />}
-        <div className="mvp-steward__thread" role="log" aria-live="polite" aria-label={STEWARD_THREAD_LABEL}>
+        <div
+          ref={threadBox}
+          className="mvp-steward__thread"
+          role="log"
+          aria-live="polite"
+          aria-label={STEWARD_THREAD_LABEL}
+          tabIndex={-1}
+        >
         {turns.map((turn, index) => (
           <Turn
             key={turn.id}
@@ -255,11 +288,15 @@ function Turn({
     <div className="mvp-steward__turn" ref={anchor}>
       <ChatBubble side="sent">{turn.question}</ChatBubble>
       <div className="mvp-steward__received">
-        <AnswerBubbles answer={turn.answer} onGo={onGo} onAsk={onAsk} />
+        <AnswerBubbles answer={turn.answer} onGo={onGo} />
       </div>
-      {/* Suggestions belong to the newest answer only; older turns keep their
-          words but not their buttons, so the thread is never a wall of chips. */}
-      {isLatest && <FollowUps answer={turn.answer} onAsk={onAsk} onExtra={onExtra} onGo={onGo} />}
+      {/* Follow-ups belong to the newest answer only (R116-9); older turns keep
+          their words but not their buttons, so the thread is never a wall of
+          chips. The fallback's questions stay with their own turn, as they did
+          inside its bubble: its sentence points at them. */}
+      {(isLatest || turn.answer.kind === 'fallback') && (
+        <Suggestions answer={turn.answer} onAsk={onAsk} onExtra={onExtra} onGo={onGo} />
+      )}
     </div>
   )
 }
@@ -285,11 +322,9 @@ function Strong({ children }: { children: ReactNode }) {
 function AnswerBubbles({
   answer,
   onGo,
-  onAsk,
 }: {
   answer: StewardAnswer
   onGo: (target: StewardTarget | null) => void
-  onAsk: (intent: (typeof STEWARD_QUESTIONS)[number]['intent']) => void
 }) {
   switch (answer.kind) {
     case 'spending':
@@ -318,11 +353,6 @@ function AnswerBubbles({
       return (
         <ChatBubble side="received">
           <p>{stewardFallback(answer.query)}</p>
-          <div className="mvp-steward__fallback-chips">
-            {STEWARD_QUESTIONS.map((q) => (
-              <PromptChip key={q.intent} label={q.label} variant="outline" onClick={() => onAsk(q.intent)} />
-            ))}
-          </div>
         </ChatBubble>
       )
   }
@@ -821,9 +851,16 @@ function SearchGroup({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-/* ── Follow-up chips (Figma 1266:14410: outline, hugging, at the end) ─────── */
+/* ── Suggestion chips ──────────────────────────────────────────────────────
+   Below the reply, hugging, at the end, as one named group. Figma `1266:14410`
+   draws them outline; Decision 76 = B (Gate 117) overrides that with the
+   welcome's tinted blue, which reads on both themes. */
 
-function FollowUps({
+function Suggestion({ label, onClick }: { label: string; onClick: () => void }) {
+  return <PromptChip label={label} variant="tinted" tint="blue" onClick={onClick} />
+}
+
+function Suggestions({
   answer,
   onAsk,
   onExtra,
@@ -835,10 +872,9 @@ function FollowUps({
   onGo: (target: StewardTarget | null) => void
 }) {
   const viewTransactions = (
-    <PromptChip
+    <Suggestion
       key="view"
       label={STEWARD_VIEW_TRANSACTIONS}
-      variant="outline"
       onClick={() => onGo({ path: '/finance', state: { [FINANCE_TAB_STATE_KEY]: 'transactions' } })}
     />
   )
@@ -846,10 +882,9 @@ function FollowUps({
   if (answer.kind === 'spending') {
     chips = [
       viewTransactions,
-      <PromptChip
+      <Suggestion
         key="reduce"
         label={STEWARD_REDUCE_QUESTION.label}
-        variant="outline"
         onClick={() => onAsk(STEWARD_REDUCE_QUESTION.intent)}
       />,
     ]
@@ -857,15 +892,21 @@ function FollowUps({
     chips = [viewTransactions]
   } else if (answer.kind === 'goals' && answer.projections.length > 0) {
     const q5 = STEWARD_QUESTIONS.find((q) => q.intent === 'increase-savings')!
-    chips = [<PromptChip key="q5" label={q5.label} variant="outline" onClick={() => onAsk(q5.intent)} />]
+    chips = [<Suggestion key="q5" label={q5.label} onClick={() => onAsk(q5.intent)} />]
   } else if (answer.kind === 'increase-options' || answer.kind === 'increase') {
     chips = STEWARD_EXTRA_AMOUNTS.map((amount) => {
       const label = `+${money(amount)} a month`
-      return <PromptChip key={amount} label={label} variant="outline" onClick={() => onExtra(amount, label)} />
+      return <Suggestion key={amount} label={label} onClick={() => onExtra(amount, label)} />
     })
+  } else if (answer.kind === 'fallback') {
+    chips = STEWARD_QUESTIONS.map((q) => <Suggestion key={q.intent} label={q.label} onClick={() => onAsk(q.intent)} />)
   }
   if (chips.length === 0) return null
-  return <div className="mvp-steward__follow-ups">{chips}</div>
+  return (
+    <div className="mvp-steward__follow-ups" role="group" aria-label={STEWARD_SUGGESTIONS_LABEL}>
+      {chips}
+    </div>
+  )
 }
 
 /* ── Shared parts ─────────────────────────────────────────────────────────── */
