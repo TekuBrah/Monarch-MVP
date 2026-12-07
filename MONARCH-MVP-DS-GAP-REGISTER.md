@@ -6335,7 +6335,7 @@ against the chip's fill reads 3.93 / 3.01; it is not adjacent to the fill (a 2px
 30.7 min, digest `e83a9486…b278bc` before and after). This gate closes no gap. G107–G110 (below) are recorded here;
 the tally is not restated.
 
-### Correction — the next free gap is G109
+### Correction — the gap numbers after G100: G107 and G108 (next free G111)
 
 R117-8 above says "next free gap G100". **DS Gate 119 then opened G100–G106** (DS `CLAUDE.md`, Gate 119 §1: "Next free
 gap: G107"). **The review thread assigned G107 on 4 Dec**, and Gate 120's other `CodeInput` finding is **G108**, so
@@ -6383,7 +6383,8 @@ See `CLAUDE.md`, Gate 120, for the table of how each was met. Two are met differ
 
 - **R120-9** (the flag pre-set for every existing test) is met with Playwright's `storageState` in the config, not an
   init script in `gotoRoute`: an init script runs on every navigation including a reload, so it would put the flag back
-  and undo a test's own "Show the welcome again".
+  under a test that removes it and reloads (`onboarding.spec.ts` does), and it would not reach the six specs that
+  navigate without `gotoRoute`. (Reason corrected at Gate 121; the replay no longer clears the flag.)
 - **R120-14** (Country): the drawn terms line is replaced by honest copy; a tap on the field opens a one-option picker
   view, the Gate 74-B standard.
 
@@ -6427,3 +6428,38 @@ them (27 tests; the suite is 2173 in 58 files). See `CLAUDE.md`, Gate 120. No ba
   1 Dec 2026, fixed in 7.18.3–7.18.5 (installed 7.18.2). Not assessed against this app.
 
 **Next free: section `2bg`, gap `G111`, Teku decision `91`.**
+
+## 2bg. Status at MVP Gate 121 (2026-12-07) — the Flow 12 record; four record slips; a close-check weakness
+
+**Gate 121 wrote `FLOW-12-COMPLETION.md`** and changed no behaviour: no file under `src/` or `public/`, no baseline, no
+`package.json` or lockfile; `e2e/harness.ts` changed in comment lines only. State at `mvp-gate120`
+(`58b0d0e5740e1ad73805510ab016075b62e4ef54`): 2173 tests in 58 files, 680 baselines (digest
+`d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74`), schema v6, DS `v2.19.0`. **This gate opens and
+closes no gap; the tally does not move.** G100–G110 stay open (G100–G109 DS round, G110 UI round).
+
+### The four record slips (named by Gate 120 Phase B2, §9)
+
+- **R120-9's reason** (§2bf): it said an init script would "undo a test's own 'Show the welcome again'"; the replay no
+  longer clears the flag. Corrected in place to the reason that holds.
+- **Two headings said G109:** §2bf's "Correction — the next free gap is G109" and `CLAUDE.md`'s Gate 120 "Corrections"
+  bullet. Both bodies already gave G111; the headings now name what they cover.
+- **`e2e/harness.ts`'s comment above `ONBOARDED_STORAGE_STATE`** gave the same stale reason. Comment only.
+- **The close-check weakness, below.**
+
+### Known tooling weakness — the close-check "expect 0" checks (no G-number: not a DS gap)
+
+`close-check.sh` (Gate 120 Phase B and B2, `D:\Claude\_handoffs\gate120-phaseB2\`) discards git's exit code on the
+checks that expect `0` — unstaged, untracked, deleted, working-tree entries, co-author lines. A git command that fails or
+is interrupted prints nothing, which the check reads as a real `0`, so that line passes. The neighbouring checks need real
+output, so a broken repo still stops the script. **Not fixed in Gate 120's script; fixed in Gate 121's own close script,
+written by Gate 121's Phase B.** Related: SIGINT from `timeout` is sometimes ignored, and the script then runs to its
+true verdict (Gate 120 Phase B and B2; DS Gate 119 Phase B2).
+
+### Recorded at the close (7 Dec 2026)
+
+- All four close-check modes passed. The first `push` run failed because it ran before Sourcetree's push had landed
+  (`origin/main` still read `208c0fa`); the rerun passed. Operator timing, not a defect.
+- Netlify published `main@58b0d0e` (Teku's screenshot). The phone walk (Android, Chrome) was all good; TalkBack, the
+  installed status strip, Reset data then reload, and WebKit / iOS were not walked.
+
+**Next free: section `2bh`, gap `G111`, Teku decision `91`.**

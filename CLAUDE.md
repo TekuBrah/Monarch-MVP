@@ -21879,7 +21879,7 @@ rule that Back never leaves the app from a screen opened inside it (Gate 116, G6
 
 ### Corrections to the record (insert-only)
 
-- **Next free gap: G109.** The MVP register's R117-8 said G100; DS Gate 119 then opened **G100–G106** (DS
+- **Next free gap: G111 (G109 at the build).** The MVP register's R117-8 said G100; DS Gate 119 then opened **G100–G106** (DS
   `CLAUDE.md` Gate 119 §1 records "next free G107"). The review thread assigned **G107** on 4 Dec: DS
   `CodeInput.css:33` still says the 58 px literal is "conditional on Decision 88" (Decision 88 = A; a DS-round comment
   fix). So Gate 120's other `CodeInput` finding (typing over a full value is ignored) is **G108**. The 5 Dec fix then
@@ -21894,3 +21894,45 @@ route-change focus retrofit (Decision 63); `FLOW-12-COMPLETION.md` (a record gat
 61's label renames; fixing G107 or G108; any DS change.
 
 **Next free: section `2bg`, gap `G111`, Teku decision 91.**
+
+## Flow 12 completion record (Gate 121)
+
+**FLOW 12 IS CLOSED AS A BUILD, AND ITS RECORD IS `FLOW-12-COMPLETION.md` AT THE REPO ROOT.** Read it first, before any
+onboarding work, before a later gate adds a first-run or replayable screen, a theme control or a screen that names the
+user, and before a gate touches `/welcome`, `src/onboarding/`, `src/data/profile.ts`, the onboarded flag or the
+pre-paint script. It covers the screens, the guard and its history, the flag, the theme, the persona and why its IC
+number cannot be real, the honesty rules and where each is enforced, Decisions 77–90 and the R120 and DS R119 rulings,
+the standards, the Figma-to-code lineage, the deviations from Figma, every open item (G100–G110, Teku's Figma updates,
+hygiene), the verification and the walk, the corrections to the record, and the gate list across both repos. The
+per-gate section above (Gate 120) remains the evidence behind it. **Do not restate its content here.** If the two
+disagree, re-derive from disk, correct whichever is wrong, and say so.
+
+Gate 121 wrote documents and corrected one comment: no file under `src/` or `public/` changed, and `e2e/harness.ts`
+changed in comment lines only; every baseline is byte-identical (680, digest
+`d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74`; `--list` 2173 tests in 58 files). No DS re-pin:
+v2.19.0 applies throughout. State at the Gate 120 commit (`mvp-gate120` = `58b0d0e5740e1ad73805510ab016075b62e4ef54`, tag
+object `e1ec01e3118b286696f3f0171b38447beed99711`; 93 paths, 59 added and 34 modified): 2173 tests in 58 files, 680
+baselines, schema v6, DS `v2.19.0`, Flow 12 complete. Register §2bg records the gate; the tally does not move.
+
+**The walk, 7 Dec 2026** (Teku's Android phone, Chrome, `monarchmvp.netlify.app`, after Netlify published `main@58b0d0e`):
+**all good** [reported]. Not verified: TalkBack heading announcements, the status strip in the installed app, Reset demo
+data followed by a reload, and WebKit / iOS, which has never been tested.
+
+**Every flow, 1 to 12, is built.** Not every flow has a finished record: Flows 1, 7 and 8 have none (they predate the
+convention, which began with `FLOW-9-COMPLETION.md` at Gate 65), and `FLOW-3-COMPLETION.md` is still an outline.
+
+**Four record slips corrected** (`FLOW-12-COMPLETION.md` §13): the register's R120-9 reason; the two headings that said
+G109 (this file's Gate 120 "Corrections" bullet and register §2bf's subheading); the stale comment above
+`ONBOARDED_STORAGE_STATE` in `e2e/harness.ts` (the Gate 120 section's "Owed" bullet is now paid); and the close-check
+"expect 0" weakness, recorded in §2bg and fixed in Gate 121's own close script, not here.
+
+**THE AGREED ORDER FROM HERE:**
+
+1. the retrofit remainder: route-change focus (Decision 63);
+2. the UI integration round;
+3. the DS round;
+4. native Android packaging;
+5. the hygiene round, with the **`react-router` patch as a priority** (six advisories published 1 Dec 2026, fixed in
+   7.18.3–7.18.5; installed 7.18.2) and `npm audit` (5: 4 high, 1 moderate).
+
+**Next free: section `2bh`, gap `G111`, Teku decision 91.**

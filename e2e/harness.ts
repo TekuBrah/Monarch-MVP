@@ -125,7 +125,8 @@ export const APP_ORIGIN = 'http://localhost:5174'
  * replaces any route with `/welcome` on a device without this key (R120-2), so
  * without it every walk state would photograph the welcome. Applied once per
  * context as the config's `storageState` — not as an init script, which would
- * re-set it on every reload and undo a test's own "Show the welcome again".
+ * re-set it on every reload and put the flag back under a test that removes it
+ * and reloads, and would not reach specs that navigate without `gotoRoute`.
  * `onboarding.spec.ts` opts out with an empty storage state.
  */
 export const ONBOARDED_STORAGE_STATE = {
