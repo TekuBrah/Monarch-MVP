@@ -1,6 +1,6 @@
 import { defineConfig } from '@playwright/test'
 import { SCREENSHOT_CAPTURE_OPTIONS } from './e2e/exact-pixels'
-import { DEFAULT_VIEWPORT, DEVICE_SCALE_FACTOR } from './e2e/harness'
+import { APP_ORIGIN, DEFAULT_VIEWPORT, DEVICE_SCALE_FACTOR, ONBOARDED_STORAGE_STATE } from './e2e/harness'
 
 /**
  * Gate 7 — the browser test harness.
@@ -57,7 +57,7 @@ export default defineConfig({
   updateSnapshots: 'none',
 
   use: {
-    baseURL: 'http://localhost:5174',
+    baseURL: APP_ORIGIN,
 
     // 375 x 812 is the frame every Figma screen is drawn at, and the width the
     // MVP's CSS is authored against. DPR 2 is NOT optional and NOT cosmetic —
@@ -77,6 +77,22 @@ export default defineConfig({
     // the instant itself with `page.clock.setFixedTime()`.
     timezoneId: 'Asia/Kuala_Lumpur',
     locale: 'en-GB',
+
+    // GATE 120 — TWO MORE PINS, both for Flow 12.
+    //
+    // THE OS COLOUR SCHEME. Since Decision 83 = P a device with no stored theme
+    // follows the OS ('system'), so the OS setting is now an input to every light
+    // walk state. 'light' is Playwright's default; it is written down so it is a
+    // decision rather than an accident. A spec that tests System dark emulates it
+    // itself (`page.emulateMedia`).
+    colorScheme: 'light',
+
+    // THE WELCOME IS ALREADY DONE (R120-9). The shell sends a device without the
+    // `monarch-mvp:onboarded` key to `/welcome` (R120-2), which would replace
+    // every route the suite visits. Set once per context, here, so it covers
+    // `gotoRoute` and every spec that navigates itself; a reload keeps whatever
+    // the test has since done to it. `onboarding.spec.ts` clears it per test.
+    storageState: ONBOARDED_STORAGE_STATE,
 
     // THE RASTER PATH IS PINNED, AND THIS IS THE THIRD AXIS THAT HAD TO BE.
     //

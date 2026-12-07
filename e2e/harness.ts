@@ -33,6 +33,7 @@ import { toStored } from '../src/persistence/boundary'
 import { SCHEMA_VERSION, type StoredMeta } from '../src/persistence/schema'
 import { seedFingerprint, seedState, type AppState } from '../src/persistence/seed'
 import { THEME_STORAGE_KEY } from '../src/theme/themePreference'
+import { ONBOARDED_STORAGE_KEY } from '../src/onboarding/onboardingFlag'
 import {
   HEADLINE_DRAWN,
   HEADLINE_LARGE_FIRST,
@@ -112,6 +113,25 @@ export const DEFAULT_VIEWPORT = VIEWPORTS[0]
 
 /** Pinned DPR. The guard exists mostly to catch this being silently lost. */
 export const DEVICE_SCALE_FACTOR = 2
+
+/**
+ * GATE 120. The dev server's origin — `playwright.config.ts`'s `baseURL` reads
+ * this, and so does the storage state below, so the two cannot disagree.
+ */
+export const APP_ORIGIN = 'http://localhost:5174'
+
+/**
+ * GATE 120 (R120-9): EVERY CONTEXT STARTS WITH THE WELCOME DONE. The shell
+ * replaces any route with `/welcome` on a device without this key (R120-2), so
+ * without it every walk state would photograph the welcome. Applied once per
+ * context as the config's `storageState` — not as an init script, which would
+ * re-set it on every reload and undo a test's own "Show the welcome again".
+ * `onboarding.spec.ts` opts out with an empty storage state.
+ */
+export const ONBOARDED_STORAGE_STATE = {
+  cookies: [],
+  origins: [{ origin: APP_ORIGIN, localStorage: [{ name: ONBOARDED_STORAGE_KEY, value: '1' }] }],
+}
 
 /* ═══════════════════════════════════════════════════════════════════════════
    SOURCE DERIVATION
@@ -3842,6 +3862,145 @@ export const STEWARD_STATES: WalkState[] = [
 ]
 
 /**
+ * GATE 120 — FLOW 12, THE WELCOME'S STEPS. `/welcome` itself is a derived route
+ * (its first screen); every later step is reached through the app's own buttons:
+ * "Sign Up", then each step's "Next". The steps are NOT dialogs — they are the
+ * screen — so each state declares `opens: []` and settles on the welcome's root,
+ * which is on every step (the Gate 50-A full-screen case; `settlesOn` is
+ * checked after the opening click AND at capture).
+ *
+ * THE FLAG IS SET FOR THESE TOO (`ONBOARDED_STORAGE_STATE`): `/welcome` renders
+ * whether or not the device is done, so no state needs the first-run guard.
+ *
+ * NO STATE CHANGES THE THEME. The appearance step's tiles show the stored
+ * choice: the light walk has none, so it photographs System selected (the
+ * default, Decision 83 = P); the dark walk photographs Dark. A state that
+ * clicked a tile would repaint the page in a theme its name does not say.
+ */
+const ONBOARDING_ROOT = '.mvp-onboarding'
+const ONBOARDING_NEXT = '.mvp-onboarding__actions .mn-btn'
+
+function onboardingStep(step: string, title: string): PrepareStep {
+  return {
+    control: ONBOARDING_NEXT,
+    controlName: 'Next',
+    action: 'click',
+    settlesOn: `.mvp-onboarding[data-step="${step}"] h1`,
+    settlesText: title,
+  }
+}
+
+/** Sign Up's first step, then each Next in order, up to and including `steps`. */
+const ONBOARDING_PATH: PrepareStep[] = [
+  onboardingStep('scan', 'Scan Your IC'),
+  {
+    control: ONBOARDING_NEXT,
+    controlName: 'Next',
+    action: 'click',
+    settlesOn: '.mvp-onboarding[data-step="sample"] h1',
+    settlesText: 'Sample Photo of an IC',
+  },
+  {
+    control: '.mvp-sample__shutter',
+    controlName: 'Use the sample photo',
+    action: 'click',
+    settlesOn: '.mvp-onboarding[data-step="details"] h1',
+    settlesText: 'Does everything look right?',
+  },
+  onboardingStep('contact', 'Add Your Contact Info'),
+  onboardingStep('code', 'Verify Your Phone'),
+]
+
+function onboardingState(id: string, prepare: PrepareStep[]): WalkState {
+  return {
+    route: '/welcome',
+    tab: null,
+    overlay: {
+      id,
+      control: '.mvp-welcome__actions .mn-btn:has-text("Sign Up")',
+      controlLabel: 'Sign Up',
+      title: 'Sign Up',
+      opens: [],
+      settlesOn: ONBOARDING_ROOT,
+      prepare: [
+        // Sign Up lands on the country step; assert it before going further.
+        {
+          control: '.mvp-onboarding[data-step="country"] h1',
+          controlName: 'Country of Residence',
+          action: 'click',
+          settlesOn: '.mvp-onboarding[data-step="country"] h1',
+          settlesText: 'Country of Residence',
+        },
+        ...prepare,
+      ],
+    },
+  }
+}
+
+/** The fixed demo code the code step prints (`onboardingSteps.ts`). */
+const CODE_FIELD = '.mvp-onboarding .mn-code-input__input'
+
+const CODE_ENTERED_WRONG: PrepareStep = {
+  control: CODE_FIELD,
+  controlName: 'Verify Your Phone',
+  action: 'fill',
+  value: '111111',
+  settlesOn: '.mvp-onboarding .mn-code-input .mn-field-message',
+  settlesText: "That isn't the demo code. Enter 482913.",
+}
+
+const CODE_ENTERED_RIGHT: PrepareStep = {
+  control: CODE_FIELD,
+  controlName: 'Verify Your Phone',
+  action: 'fill',
+  value: '482913',
+  settlesOn: '.mvp-onboarding .mn-code-input .mn-field-message',
+  settlesText: 'Demo code: 482913',
+}
+
+export const ONBOARDING_STATES: WalkState[] = [
+  onboardingState('country', []),
+  onboardingState('country-picker', [
+    {
+      control: '.mvp-onboarding .mn-select__input',
+      controlName: 'Country',
+      action: 'click',
+      settlesOn: '.mn-option-list [role="option"]',
+      settlesText: 'Malaysia',
+    },
+  ]),
+  onboardingState('scan', ONBOARDING_PATH.slice(0, 1)),
+  onboardingState('sample', ONBOARDING_PATH.slice(0, 2)),
+  onboardingState('details', ONBOARDING_PATH.slice(0, 3)),
+  onboardingState('contact', ONBOARDING_PATH.slice(0, 4)),
+  onboardingState('code', ONBOARDING_PATH.slice(0, 5)),
+  onboardingState('code-error', [...ONBOARDING_PATH, CODE_ENTERED_WRONG]),
+  onboardingState('password', [
+    ...ONBOARDING_PATH,
+    CODE_ENTERED_RIGHT,
+    onboardingStep('password', 'Create a Password'),
+  ]),
+  onboardingState('password-revealed', [
+    ...ONBOARDING_PATH,
+    CODE_ENTERED_RIGHT,
+    onboardingStep('password', 'Create a Password'),
+    {
+      control: '.mn-field:has(input[name="password"]) .mn-field__action',
+      controlName: 'Show password',
+      action: 'click',
+      settlesOn: '.mn-field:has(input[name="password"]) .mn-field__action[aria-pressed="true"]',
+      settlesText: '',
+    },
+  ]),
+  onboardingState('appearance', [
+    ...ONBOARDING_PATH,
+    CODE_ENTERED_RIGHT,
+    onboardingStep('password', 'Create a Password'),
+    onboardingStep('appearance', 'Choose How Monarch Looks'),
+  ]),
+]
+
+/**
  * THE FULL WALK — every route, plus every NON-DEFAULT tab state of every route.
  *
  * The default state is deliberately expressed as `tab: null` rather than as the
@@ -3903,6 +4062,8 @@ export const WALK: WalkState[] = [
   ...ACADEMY_STATES,
   // Gate 116 — the Monarch Steward sheet, over Home. See `STEWARD_STATES`.
   ...STEWARD_STATES,
+  // Gate 120 — Flow 12, the welcome's steps. See `ONBOARDING_STATES`.
+  ...ONBOARDING_STATES,
 ]
 
 /**

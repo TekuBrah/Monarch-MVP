@@ -10,6 +10,7 @@ import { SCHEMA_VERSION } from '../src/persistence/schema'
 import {
   THEME_PREFERENCES,
   THEME_STORAGE_KEY,
+  readSystemIsDark,
   readThemePreference,
   resolveTheme,
   themeAttribute,
@@ -124,9 +125,14 @@ async function topUp(page: Page, amount: string): Promise<void> {
 
 const avatar = (page: Page) => page.getByRole('button', { name: 'Settings' })
 const backControl = (page: Page) => page.getByRole('button', { name: 'Back' })
-const darkSwitch = (page: Page) => page.getByRole('switch', { name: 'Dark mode' })
-/** DS `Toggle` paints its track over the input; the <label> is what a user presses. */
-const darkToggle = (page: Page) => page.locator('.mvp-settings .mn-toggle')
+/**
+ * GATE 120 (R120-8): the Dark mode switch became three theme tiles (DS `Radio
+ * layout="tile"`). The radio input is visually hidden, so a user presses the
+ * tile's <label>; its state is read off the input.
+ */
+const themeRadio = (page: Page, name: 'Light' | 'Dark' | 'System') => page.getByRole('radio', { name })
+const themeTile = (page: Page, name: 'Light' | 'Dark' | 'System') =>
+  page.locator(`.mvp-settings label.mn-radio:has-text("${name}")`)
 const resetButton = (page: Page) => page.locator('.mvp-settings__action .mn-btn')
 const resetReason = (page: Page) => page.locator('.mvp-settings__reason')
 const notice = (page: Page) => page.locator('.mvp-notice .mn-toast-mobile')
@@ -188,24 +194,32 @@ test('Settings opened directly goes Back to Home', async ({ page }) => {
 
 // ═══════════════════════════ the theme preference ═════════════════════════
 
-test('the Dark mode switch applies dark, announces it, and stores the preference', async ({ page }) => {
+test('the theme tiles apply Light, Dark and System, and store the preference', async ({ page }) => {
   await gotoRoute(page, '/settings', 'light')
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'false')
+  // Nothing stored: System, which follows the OS (pinned light by the config).
+  await expect(themeRadio(page, 'System')).toBeChecked()
+  await expect(page.getByRole('radiogroup', { name: 'Theme' })).toBeVisible()
 
-  await darkToggle(page).click()
+  await themeTile(page, 'Dark').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'true')
+  await expect(themeRadio(page, 'Dark')).toBeChecked()
   expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe('dark')
 
-  await darkToggle(page).click()
+  await themeTile(page, 'Light').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', '')
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'false')
+  await expect(themeRadio(page, 'Light')).toBeChecked()
   expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe('light')
+
+  await page.emulateMedia({ colorScheme: 'dark' })
+  await expect(page.locator('html'), 'Light ignores the OS').toHaveAttribute('data-theme', '')
+  await themeTile(page, 'System').click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  expect(await page.evaluate((key) => localStorage.getItem(key), THEME_STORAGE_KEY)).toBe('system')
 })
 
 test('a stored dark preference survives a reload with no light frame', async ({ page }) => {
   await gotoRoute(page, '/settings', 'light')
-  await darkToggle(page).click()
+  await themeTile(page, 'Dark').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   // Record, from the moment the document exists, every value `data-theme` is
@@ -227,7 +241,7 @@ test('a stored dark preference survives a reload with no light frame', async ({ 
   })
   await page.reload()
   await expect(page.locator('#root')).toHaveAttribute('data-store', 'persist')
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'true')
+  await expect(themeRadio(page, 'Dark')).toBeChecked()
 
   const seen = await page.evaluate(
     () => (window as unknown as { __theme: { values: (string | null)[]; atBody: string | null } }).__theme,
@@ -237,14 +251,14 @@ test('a stored dark preference survives a reload with no light frame', async ({ 
   expect(seen.values.every((v) => v === 'dark'), `data-theme values seen: ${seen.values.join(', ')}`).toBe(true)
 })
 
-test('an invalid or unreadable stored preference resolves to light, with no console error', async ({
+test('an invalid or unreadable stored preference resolves to System, with no console error', async ({
   page,
   context,
 }) => {
   const problems = watchForProblems(page)
   await page.addInitScript((key) => localStorage.setItem(key, 'purple'), THEME_STORAGE_KEY)
   await gotoRoute(page, '/settings', 'light')
-  await expect(darkSwitch(page)).toHaveAttribute('aria-checked', 'false')
+  await expect(themeRadio(page, 'System')).toBeChecked()
   expect(problems.console).toEqual([])
 
   // A storage that THROWS on read — blocked site data, some private modes.
@@ -256,8 +270,19 @@ test('an invalid or unreadable stored preference resolves to light, with no cons
       throw new DOMException('storage is blocked', 'SecurityError')
     }
   })
-  await gotoRoute(blocked, '/settings', 'light')
-  await expect(darkSwitch(blocked)).toHaveAttribute('aria-checked', 'false')
+  // GATE 120: with storage unreadable the welcome's flag cannot be read either,
+  // so the device is not done and the guard shows the welcome (R120-1: once per
+  // launch on such a device). Log In, then reach Settings through the app.
+  await blocked.goto('/settings')
+  await expect(blocked.locator('#root')).toHaveAttribute('data-store', /^(persist|memory|readonly)$/)
+  await expect(blocked).toHaveURL(/\/welcome$/)
+  await blocked.getByRole('button', { name: 'Log In' }).click()
+  await expect(blocked).toHaveURL(/\/$/)
+  // Home stays: the flag's read throws, so it falls back to what this session set.
+  await expect(blocked.getByRole('button', { name: 'Settings' })).toBeVisible()
+  await blocked.getByRole('button', { name: 'Settings' }).click()
+  await expect(blocked).toHaveURL(/\/settings$/)
+  await expect(themeRadio(blocked, 'System')).toBeChecked()
   expect(blockedProblems.console).toEqual([])
 })
 
@@ -266,16 +291,16 @@ test('a theme change in one tab reaches another', async ({ page, context }) => {
   const other = await context.newPage()
   await gotoRoute(other, BALI_ROUTE, 'light')
 
-  await darkToggle(page).click()
+  await themeTile(page, 'Dark').click()
   await expect(other.locator('html')).toHaveAttribute('data-theme', 'dark')
 
-  await darkToggle(page).click()
+  await themeTile(page, 'Light').click()
   await expect(other.locator('html')).toHaveAttribute('data-theme', '')
 })
 
 test('the theme survives Reset data', async ({ page }) => {
   await gotoRoute(page, '/settings', 'light')
-  await darkToggle(page).click()
+  await themeTile(page, 'Dark').click()
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
 
   await resetThroughTheUi(page)
@@ -563,7 +588,7 @@ test('a screen toast and a storage notice never overlap', async ({ page }) => {
 
 // ═══════════════════════════ the pre-paint script ═════════════════════════
 
-test('the pre-paint script and ThemeProvider agree on every stored value', () => {
+test('the pre-paint script and ThemeProvider agree on every stored value, with the OS light and dark', () => {
   // The inline script, exactly as `index.html` ships it.
   const html = readFileSync('index.html', 'utf8')
   const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
@@ -582,8 +607,19 @@ test('the pre-paint script and ThemeProvider agree on every stored value', () =>
   ]
 
   const realStorage = (globalThis as { localStorage?: unknown }).localStorage
+  const realMatchMedia = (globalThis as { matchMedia?: unknown }).matchMedia
+  // GATE 120: `window` and `globalThis` are one object in a page; here the
+  // provider's path reads `window.matchMedia`, so Node gets a `window` too.
+  const g = globalThis as { window?: unknown }
+  const hadWindow = 'window' in g
+  if (!hadWindow) g.window = globalThis
   try {
-    for (const value of candidates) {
+    for (const os of [false, true]) for (const value of candidates) {
+      const queries: string[] = []
+      const matchMedia = (query: string) => {
+        queries.push(query)
+        return { matches: os }
+      }
       const keysRead: string[] = []
       const storage = {
         getItem(key: string) {
@@ -601,21 +637,29 @@ test('the pre-paint script and ThemeProvider agree on every stored value', () =>
           },
         },
       }
-      run({ localStorage: storage }, document)
+      run({ localStorage: storage, matchMedia }, document)
 
-      // ThemeProvider's path: the same stored value through `readThemePreference`.
+      // ThemeProvider's path: the same stored value through `readThemePreference`,
+      // and the same OS setting through `readSystemIsDark`.
       ;(globalThis as { localStorage?: unknown }).localStorage = storage
-      const expected = themeAttribute(resolveTheme(readThemePreference()))
+      ;(globalThis as { matchMedia?: unknown }).matchMedia = matchMedia
+      const expected = themeAttribute(resolveTheme(readThemePreference(), readSystemIsDark()))
 
-      const label = value === THROWS ? '(getItem throws)' : JSON.stringify(value)
+      const label = `${value === THROWS ? '(getItem throws)' : JSON.stringify(value)}, OS ${os ? 'dark' : 'light'}`
       expect(attribute ?? '', `stored ${label}`).toBe(expected)
       expect(keysRead, `stored ${label}: both read THEME_STORAGE_KEY`).toEqual([
         THEME_STORAGE_KEY,
         THEME_STORAGE_KEY,
       ])
+      expect(new Set(queries), `stored ${label}: both ask the same OS query`).toEqual(
+        new Set(['(prefers-color-scheme: dark)']),
+      )
     }
   } finally {
     if (realStorage === undefined) delete (globalThis as { localStorage?: unknown }).localStorage
     else (globalThis as { localStorage?: unknown }).localStorage = realStorage
+    if (realMatchMedia === undefined) delete (globalThis as { matchMedia?: unknown }).matchMedia
+    else (globalThis as { matchMedia?: unknown }).matchMedia = realMatchMedia
+    if (!hadWindow) delete g.window
   }
 })

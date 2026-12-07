@@ -53,9 +53,15 @@
 }
 
 /* The button keeps its own width; it is not a full-width call to action. */
-.mvp-settings__action {
+.mvp-settings__action,
+.mvp-settings__welcome-action {
   display: flex;
   padding-top: var(--spacing-100);
+}
+
+/* Gate 120: the theme tiles sit 16 below the label lines (Figma `_09`'s card). */
+.mvp-settings__card--theme > .mvp-theme-choice {
+  margin-top: var(--spacing-300);
 }
 
 /* Why Reset is disabled — the DS caption style, the `PromptBlock` colour. */

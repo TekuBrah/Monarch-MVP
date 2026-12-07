@@ -51,6 +51,12 @@ export type StatusBarSurface =
   | 'artwork'
   /** `--mapped-surface-page` reaches y=0 — every screen without `HeaderBg`. */
   | 'page'
+  /**
+   * Gate 120 (R120-3): the welcome's brand gradient reaches y=0, starting at
+   * `--brand-blue-600` (Decision 90 = D). Only the welcome's FIRST screen; its steps are on the
+   * page surface. `AppShell` picks it by step, since the route is one for all.
+   */
+  | 'brand'
 
 export interface ChromeConfig {
   nav: NavState
@@ -93,6 +99,12 @@ const CHROME_BY_ROUTE: Record<string, ChromeConfig> = {
   // FAB keeps its one position, and the FAB-derived bottom reserve keeps the
   // last content clear of it.
   '/academy': { nav: 'suppressed', fab: true, statusBar: 'page' },
+
+  // Gate 120 (R120-3): Flow 12, the welcome and its demo sign-up. Figma hides
+  // the navbar on every onboarding frame and draws no FAB; each step ends in its
+  // own full-width button. `statusBar` is the steps'; the first screen's
+  // brand blue is chosen in `AppShell` by step.
+  '/welcome': { nav: 'suppressed', fab: false, statusBar: 'page' },
 }
 
 /**

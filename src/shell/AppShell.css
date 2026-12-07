@@ -163,3 +163,17 @@
   outline-offset: var(--brand-scale-50);
   border-radius: var(--brand-scale-1800);
 }
+
+/*
+  GATE 120 — THE WELCOME FILLS THE SCREEN. Each of its steps pins one button
+  to the bottom (Figma `Frame 464`), and the first screen paints its gradient
+  edge to edge. The main column becomes a flex column with no bottom reserve
+  while it holds the welcome: the reserve exists to keep content clear of the
+  FAB, and the welcome has none (`chrome.ts`). `:has()` asks what the main
+  holds rather than listing routes (the Gate 44 standalone precedent).
+*/
+.mvp-shell__main:has(> .mvp-onboarding) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 0;
+}

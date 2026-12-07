@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { HeaderBg, Tabs } from '@monarch/design-system'
 import type { TabItem } from '@monarch/design-system'
 import { mediaUrl } from '../../config/media'
+import { PROFILE } from '../../data/profile'
 import { BudgetTab } from './BudgetTab'
 import { FinanceOverview } from './FinanceOverview'
 import { PlansTab } from './PlansTab'
@@ -98,8 +99,8 @@ export function FinanceScreen() {
           <img className="mvp-finance__header-bg" src={mediaUrl('banner')} alt="" />
         }
         title="Finance"
-        avatarName="Margaret"
-        avatarSrc={mediaUrl('profile')}
+        avatarName={PROFILE.firstName}
+        avatarSrc={mediaUrl(PROFILE.photoSlot)}
         statusBarTime="9:41"
         hasNotification
         onAvatarClick={openSettings}

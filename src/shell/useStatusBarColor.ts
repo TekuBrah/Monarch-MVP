@@ -130,6 +130,15 @@ function pageSurface(): string {
 }
 
 /**
+ * Gate 120: the welcome's gradient starts at `--brand-blue-600` (`onboarding.css`).
+ * Read from the document, like `pageSurface`, so it cannot drift from what the
+ * gradient paints; a brand step does not flip with the theme.
+ */
+function brandSurface(): string {
+  return getComputedStyle(document.documentElement).getPropertyValue('--brand-blue-600').trim()
+}
+
+/**
  * Paint the platform's status strip to match what this route puts beneath it.
  *
  * `theme` is a parameter rather than a `useTheme()` call inside, so the
@@ -143,7 +152,8 @@ export function useStatusBarColor(surface: StatusBarSurface, theme: Theme): void
     const meta = document.querySelector('meta[name="theme-color"]')
     if (!meta) return
 
-    const next = surface === 'artwork' ? STATUS_BAR_ARTWORK : pageSurface()
+    const next =
+      surface === 'artwork' ? STATUS_BAR_ARTWORK : surface === 'brand' ? brandSurface() : pageSurface()
 
     if (next) meta.setAttribute('content', next)
 

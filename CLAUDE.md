@@ -21679,3 +21679,218 @@ Digest after the mint (filesystem form): **`e83a9486fd875bfa911870e743e7f60263ad
 - R117-6 (F7) The pre-mint ran the visual spec only; the full run after the mint covers the rest. Accepted.
 - R117-7 G98 is opened (DS round): a focused DS Field with auto height grows 2px (border 1px to 2px with no padding compensation, Field.css:116-123), so the Steward sheet moves 2px. The same family as G90.
 - R117-8 This supersedes the next-free line above: next free gap G100; next free Teku decision 77.
+
+## Flow 12 — the welcome and a labelled demo sign-up, and the DS v2.19.0 re-pin (Gate 120)
+
+The pin moved `v2.18.0` (`21d60136…`) -> **`v2.19.0`** (`dd9802aee5a607519e7ad5a5f130b00da46ef26a`), installed by name.
+There are no MVP Gates 118 or 119: Gate 118 was the Flow 12 investigation (Phase A only, no commit;
+`D:\Claude\_handoffs\gate118-phaseA\`) and DS Gate 119 shipped v2.19.0 (`CodeInput`, `Field isReadOnly` /
+`trailingAction`, `Radio layout="tile"` + `media`). **The re-pin alone moved 0 baselines** (632 passed in 30.7 min, digest `e83a9486…b278bc` before and after). **|WALK|
+158 -> 170, `ROUTES` 37 -> 38, `OVERLAY_STATES` 100 -> 111, `STORE_STATES` 12; baselines 632 -> 680 (48 added, 12
+changed, 0 deleted); tests 2050 -> 2173 in 58 files** (2169 before the 5 Dec fix, below). No schema change (stays 6), no stored field, no
+`seedFingerprint` change: no tester's DATA is reset. `lint:tokens` scans 154 files (146 + 8 new) with the same 5
+exemptions. Phase A (Opus) built and measured it in a census (`D:\Claude\_handoffs\gate120-phaseA\`). **Teku does every
+git write.** Register `2bf` carries the decisions, the rulings and the gap-number correction. A Phase A2 delta
+(`D:\Claude\_handoffs\gate120-phaseA2\`) applied Decisions 89–90 and the approved copy.
+
+### Decisions 77–88 (Teku, delegated to the review thread, 2 Dec 2026; overturnable)
+
+- **77 = B** a clearly labelled demo sign-up: every drawn screen except the live camera and the permissions screen;
+  every field pre-filled with the demo persona; "Demo: nothing you enter here is saved or sent." on each sign-up step;
+  nothing typed is stored.
+- **78 = D** name, address, phone and email pre-filled and editable, then discarded; ID number, date of birth, gender
+  and password are fixed demo values shown read-only (`Field isReadOnly`); the code step shows its demo code.
+- **79 = G** every existing tester sees the welcome once on the first deploy (nobody has the key yet).
+- **80 = K** first launch only, plus a Settings row "Show the welcome again".
+- **81 = L** "Skip" on every step after the welcome -> Home, marked done (`HeaderDefault` `actionLabel` / `onAction`).
+- **82 = N** "Log In" -> Home as the demo user, marked done; "A demo app: there are no real accounts." under the buttons.
+- **83 = P** Light / Dark / System, in the drawn three-tile shape, on the appearance step and in Settings; System
+  follows the OS live and is the default with no stored choice. **Overturns Gate 87's Decision 6 = A** ("no System").
+- **84 = S** no text-size or voice cards. **85 = U** no permissions screen; "Finish Setup"; the step bar counts 6.
+- **86 = W** the persona keeps "Margaret Consuella", with consistent fictional values (`src/data/profile.ts`).
+- **87 = Y** the camera step is a still sample scan of a fictional card stamped SAMPLE; no `getUserMedia`.
+- **88 = A** DS `CodeInput`'s 58 px literal (DS G102).
+
+### Decisions 89–90 and the approved copy (4 Dec 2026; overturnable)
+
+- **89 = A** (Teku): the welcome logo is Teku's re-exported `logo_monarch_L.svg`, mark and wordmark as outlined
+  paths; the "MONARCH" text set in code is gone. It is `src/onboarding/logo_monarch_L.svg`, imported as a component
+  (`?react`, the DS icon pattern) with its 15 fills changed to `currentColor` and nothing else; the container takes
+  `--mapped-icon-primary-on-color`, the welcome instance's own binding. The export itself carries
+  `icon/primary/default` (blue); the drawn instance is white.
+- **90 = D** (delegated by Teku): the gradient is `--brand-blue-600` -> `--brand-blue-500` (below). The status
+  strip's `brand` surface follows the top stop.
+- **The copy is approved** (the review thread, delegated), with these edits: titles in title case with articles and
+  short prepositions lower-case, questions in sentence case ("Country of Residence", "Scan Your IC", "Create a
+  Password", "Choose How Monarch Looks"); `_01` "This is a demo app. There are no real accounts."; `_02` "This demo is
+  available in Malaysia only."; `_04` the title "Sample Photo of an IC"; `_08` "This demo uses a fixed password, so
+  there's nothing to type. There's no account, so it isn't saved."; the revealed password reads `monarch-demo`. Every
+  other line, the Settings rows included, as drafted.
+
+**Next free Teku decision: 91.**
+
+### Rulings R120-1 … R120-14 (review thread, 2 Dec 2026; overturnable) and how each was met
+
+| | ruling | built |
+|---|---|---|
+| R120-1 | flag `monarch-mvp:onboarded` = `'1'` in `localStorage`; Reset data leaves it. **Amended 5 Dec: the replay does not clear it** (below) | `src/onboarding/onboardingFlag.ts`; a refused write is remembered for the session |
+| R120-2 | the guard runs after hydration; a deep link lands on the welcome; finishing goes Home | `AppShell` renders `<Navigate to="/welcome" replace />` — the shell renders only after `hydrate()` |
+| R120-3 | `/welcome`, a history entry per step, Back on `idx`, finishing replaces the welcome's entry with `/`; brand blue in the status area | `OnboardingScreen.tsx`, `onboardingSteps.ts`; `StatusBarSurface 'brand'` reads `--brand-blue-600` |
+| R120-4 | a session-only draft | the draft is `useState` in the screen; gone when it unmounts |
+| R120-5 | focus to the step's heading (`tabIndex -1`, no ring); one `h1`; "Step X of 6" | on a STEP change only, not on first load |
+| R120-6 | one `PROFILE` read by Home, Finance, Academy and onboarding | `src/data/profile.ts`; no visible string changed |
+| R120-7 | System: `resolveTheme(pref, systemIsDark)`, the pre-paint script, a live listener, harness pins | `themePreference.ts`, `ThemeProvider.tsx`, `index.html`; config `colorScheme: 'light'` |
+| R120-8 | Settings: Appearance as Light / Dark / System; "Show the welcome again" | the same tiles (`ThemeChoice`); a "Welcome" card |
+| R120-9 | the flag pre-set for every existing test | config `storageState` (`ONBOARDED_STORAGE_STATE`) — one mechanism for every context, see below |
+| R120-10 | honest copy, drafted for approval | `onboardingCopy.ts`; `COPY.md` in the hand-over; approved 4 Dec with edits |
+| R120-11 | `CodeInput` named by the heading; the demo code shown; a wrong full code errors | Next decides; no auto-advance (WCAG 3.2.2); "Demo code: 482913" replaces "Resend code in 29s" |
+| R120-12 | two read-only password fields with a reveal (`trailingAction`, "Show password", `aria-pressed`) | as ruled |
+| R120-13 | Name and Address editable; ID, date of birth and gender read-only | as ruled, one height |
+| R120-14 | Country: a `Select` with Malaysia, pre-selected; the terms line | the line is replaced; a tap opens a one-option picker view (the Gate 74-B standard) |
+
+**R120-9 WAS MET WITH `storageState`, NOT AN INIT SCRIPT IN `gotoRoute`.** An init script runs on every navigation
+including a reload, so it would put the flag back under a test that removes it and reloads. The config's
+`storageState` seeds each context once, and covers `gotoRoute`, the six spec files that navigate themselves
+(`capture-diagnostics`, `dates`, `ocr`, `persistence`, `settings`, and the new `onboarding`; the prompt counted nine),
+and contexts a spec opens with `browser.newPage()` (measured: `capture-diagnostics.spec.ts` opens three pages with
+`browser.newPage()` and they passed in the pre-mint run, so a context a test opens inherits the config’s `use`
+options). `onboarding.spec.ts` opts out per describe block.
+
+**THE HARNESS DOES NOT WRITE `'light'` FOR LIGHT STATES.** With no stored choice a device is on System, and the config
+pins the OS light, so a light walk state is light. So the light Settings and appearance baselines show **System**
+selected, and the dark ones **Dark**. No walk state clicks a tile: that would repaint the page in a theme its name does
+not say.
+
+### The flow
+
+| step | Figma | contents |
+|---|---|---|
+| welcome | `_01` `1266:14346` | Teku's logo (mark + wordmark), headline, tagline, Sign Up, Log In, demo line, brand gradient |
+| country | `_02` | `Select` "Country / Malaysia" -> a picker view with one option |
+| scan | `_03` | the sample card, four tips |
+| sample | `_04` | the sample card in a corner-bracket frame on a dark surface; a shutter advances |
+| details | `_05` | Name, Address editable; IC Number, Gender, Date of Birth read-only |
+| contact | `_06` | phone (flag) and email, with honest helpers |
+| code | `_07` | `CodeInput`, "Demo code: 482913" |
+| password | `_08` | two read-only fields with reveal toggles |
+| appearance | `_09` | the Theme card: Light / Dark / System tiles; Finish Setup |
+
+Each step after the welcome: `StatusBar` + `HeaderDefault isProgressStepper totalSteps={6}` with Skip; the body 12
+below the header; the button pinned to the bottom, 64 above the edge. `.mvp-shell__main:has(> .mvp-onboarding)` makes
+the main a flex column with no bottom reserve (AppShell.css).
+
+### Measured against Figma (375, DPR 2; full table in the Phase A report)
+
+| | Figma | 375 |
+|---|---|---|
+| welcome mark top / wordmark top | 162 / ~251 | 162 / 252.3 (the logo box is 150 x 150 at y 140) |
+| welcome headline / tagline top | 346 / 390 | 346 / 390 (418 at 320, where the headline wraps) |
+| welcome buttons | 48 tall | 42 (DS `Button l`; Gate 78's 16 px line-height finding) |
+| step header | 44 tall at y 44 | 44 at y 44; the stepper 164 wide |
+| step title top | 100 | 100 |
+| step button | pinned, 67 above the edge | pinned, 64 above (`--brand-scale-1300`) |
+| appearance tiles | 86 x 135 | 86 x 135 at 375 and 430; 74 x 116 at 320 (they shrink with the card) |
+
+No horizontal overflow at 320, 375 or 430 in either theme. Only the scan step scrolls at 320 (document 832).
+
+**The welcome's gradient (Decision 90 = D).** White on the worst rendered pixel under each element, 375 and 430 at
+812 tall, light = dark; before (`--brand-blue-500` -> `-300`, Phase A's first build) -> after (`-600` -> `-500`):
+
+| element | before | after | bar |
+|---|---|---|---|
+| headline (24 px semibold, large text) | 3.41 | 5.37 | 3.0 |
+| tagline | 3.30 | 5.29 | 4.5 |
+| "Log In" label | 2.57 | 4.62 | 4.5 |
+| the demo line | 2.49 | 4.51 | 4.5 |
+| "Log In" outline against the gradient | 2.54 | 4.57 | 3.0 |
+| the logo (graphic) | 3.63 | 5.61 | 3.0 |
+| top row / bottom row | 4.45 / 2.43 | 6.40 / 4.49 | — (no text) |
+
+The pair is the lightest the ramp offers: white on solid `-500` is 4.49, and `-400` as a bottom stop fails the demo
+line. The demo line passes because it ends 32 px above the foot; at 430 x 932 its worst dithered pixel is 4.49998
+(the gradient's own colour there reads 4.55). Sign Up's blue on white is 6.42, unchanged. The steps' lede is 4.56
+light / 6.87 dark.
+
+**Divergence:** Figma draws `#0972ff` -> `#56adff`; Teku updates the file later (owed).
+
+### Harness, tests and baselines
+
+- **Walk states:** `/welcome` is a derived route (`ROUTES` 37 -> 38; `/steward` was removed at Gate 116, so the
+  count had been 37). `ONBOARDING_STATES` (11 overlay states on `/welcome`, appended to `WALK`): `country`,
+  `country-picker`, `scan`, `sample`, `details`, `contact`, `code`, `code-error`, `password`,
+  `password-revealed`, `appearance`. Each opens through Sign Up and the real Next buttons (`opens: []`, the screen is
+  the surface).
+- **`e2e/onboarding.spec.ts`, 27 tests (23 before the fix below, which adds B16–B19), no baseline:** N1–N4 in Node (the steps, the demo code, the persona, the
+  theme); B1–B10 on a fresh device (`test.use({ storageState: FRESH })`); B11 x5 (the theme before `<body>` paints,
+  for each stored value and OS); B12 (the replay), B13 (Reset keeps the flag), B14 (one persona), B15 (the pre-paint
+  script's reads).
+- **`settings.spec.ts`** stays 20 tests: the theme tests now drive the three tiles; the parity test runs with the OS
+  light and dark; the blocked-storage test now expects the welcome first (the flag cannot be read either), Logs In, and
+  asserts Home stays.
+- **Baselines:** 632 -> **680**: 48 added (the welcome and its 11 states, x 375 / 430 x light / dark), 12 changed
+  (`settings`, `settings-reset`, `settings-reset-done`: the tiles replace the switch, a Welcome card is added). The
+  620 others are byte-identical. Pre-mint: exactly those 60 failed (48 missing, 12 pixel), 2109 passed, 0 written.
+  **Phase A2** then re-minted 28 of the 48 (copy, logo, gradient): `welcome`, `-country`, `-scan`, `-sample`,
+  `-password`, `-password-revealed`, `-appearance`; predicted by name first, exactly those 28 failed (652 passed),
+  and the other 652 stayed byte-identical.
+- **Mutations** (`D:\Claude\_handoffs\gate120-phaseA\mutations\`): a syntax-error control was refused and a comment-only
+  control passed; then **M1–M15 proved, 18 proof runs** — each one test, failing on an assertion at its planned line,
+  restored byte-identically and re-passed: the guard before hydration (M1) and removed (M2); finishing and Log In pushing
+  instead of replacing (M3, M4); finishing without going back (M5); the flag not written (M6); System always light (M7);
+  the OS listener removed (M8); the pre-paint script ignoring the OS (M9); the default back to Light (M10); the replay
+  request not sent (M11), not honoured (M12) and not taken off the entry (M14); a throwing read not falling back (M15); the
+  heading focus removed (M13). Phase A2 re-proved M1–M14 (the strings in `onboarding.spec.ts` changed); M15 rests on
+  `settings.spec.ts`, unchanged.
+- **Two defects the specs found before the pre-mint, fixed:** the replay request is now read once (B12), and a flag read
+  that throws falls back to the session's own value (the blocked-storage test). See register `2bf`.
+- **Found by opening the minted PNGs:** at 375 the taller Settings page puts the fixed "Demo data restored." notice over
+  the Reset card (it floated over blank space before). The G75 family; recorded, not fixed.
+
+### R120-1 amended, and the fix before the commit (5 Dec 2026)
+
+**R120-1 amended (the review thread, 5 Dec; overturnable): the replay does not clear the flag.** "Show the welcome
+again" pushes `/welcome` above Settings and the device stays onboarded throughout. The ruling as first written ("the
+row clears it") caused Phase B's finding: with the flag cleared the guard sent every route back to `/welcome`, so
+device Back from the replayed welcome did not return to Settings and further Backs left the app, against the standing
+rule that Back never leaves the app from a screen opened inside it (Gate 116, G67).
+
+- Now: Back from the replayed welcome returns to Settings; from a step, to the previous step, the welcome, then
+  Settings. Finish, Skip and Log In from a replay land on Home with no onboarding entry reachable by Back, and Back
+  from that Home returns to Settings. A reload during a replay stays on `/welcome`, which renders for a done device
+  (from the code; no test). The first run (flag absent) is unchanged.
+- **Removed as dead:** `clearOnboarded`, the `onboardingReplay` state field and the read-once effect in
+  `OnboardingScreen`. Where the text above describes them (the second of the "two defects", mutations M11, M12 and
+  M14), it describes the mechanism before this change.
+- **Phase B also found behaviours no test pinned**, all right in the source: a refused flag write (S2), Next on a
+  wrong full code (C2), the draft after leaving without a reload (D1), the one `PROFILE` (Q1), and, held only by
+  baselines, Date of Birth's read-only (O2). `onboarding.spec.ts`: B12 and B14 changed, B6 and B7 extended, B16 (the
+  refused write), B17 (the draft), B18 (Back from a replay) and B19 (Log In and Finish from a replay) added.
+- **A device that cannot write the flag sees the welcome once per launch** (R120-1's own behaviour, now pinned by
+  B16): Home stays for the session; a reload is a new launch and shows the welcome again.
+- **Proofs** (census, `D:\Claude\_handoffs\gate120-fix\`): a syntax-error control refused, a comment-only control
+  passed; Phase B's S2, C2, D1, Q1 and O2, unchanged, and "the replay clears the flag again" against B12, B18 and B19:
+  8 of 8 proved, each one test failing on an assertion, restored by held bytes and re-passed.
+- **Recorded, no number:** "Step X of 6" is the progress bar's name and is not announced by itself (the heading focus
+  announces each step); the step heading is focused on first load only on the dev server, under StrictMode (K2).
+- **Hygiene round, priority:** `npm audit` reports 5 (4 high, 1 moderate); six `react-router` advisories published
+  1 Dec 2026, fixed in 7.18.3–7.18.5 (installed 7.18.2). Not assessed against this app.
+- **Owed:** the comment above `ONBOARDED_STORAGE_STATE` in `e2e/harness.ts` still says a reload would undo a test's
+  own "Show the welcome again"; the file was outside the fix's list.
+
+### Corrections to the record (insert-only)
+
+- **Next free gap: G109.** The MVP register's R117-8 said G100; DS Gate 119 then opened **G100–G106** (DS
+  `CLAUDE.md` Gate 119 §1 records "next free G107"). The review thread assigned **G107** on 4 Dec: DS
+  `CodeInput.css:33` still says the 58 px literal is "conditional on Decision 88" (Decision 88 = A; a DS-round comment
+  fix). So Gate 120's other `CodeInput` finding (typing over a full value is ignored) is **G108**. The 5 Dec fix then
+  opened **G109** and **G110** (register `2bf`), so the next free gap is **G111**.
+- Gate 118's "the drawn theme step is Standard / Dimmed / High Contrast" stands; Decision 83 = P overrides it.
+- `index.html`'s comment "ThemeProvider initialises to 'light' unconditionally" was stale since Gate 87; annotated.
+
+### Deliberately not in scope
+
+The permissions screen; text size and voice; a live camera; storing anything typed; the catch-all route; the app-wide
+route-change focus retrofit (Decision 63); `FLOW-12-COMPLETION.md` (a record gate, after Phase B closes); Decision
+61's label renames; fixing G107 or G108; any DS change.
+
+**Next free: section `2bg`, gap `G111`, Teku decision 91.**

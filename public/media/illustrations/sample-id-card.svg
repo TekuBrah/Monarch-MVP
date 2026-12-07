@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="648" height="378" viewBox="0 0 648 378">
+  <title>Sample identity card (fictional)</title>
+  <defs>
+    <linearGradient id="face" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#dcebff"/>
+      <stop offset="1" stop-color="#b9d5fb"/>
+    </linearGradient>
+    <clipPath id="card">
+      <rect x="0" y="0" width="648" height="378" rx="30"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#card)">
+    <rect x="0" y="0" width="648" height="378" fill="url(#face)"/>
+    <path d="M430 0 L648 0 L648 378 L300 378 Z" fill="#ffffff" fill-opacity="0.22"/>
+    <path d="M520 0 L648 0 L648 378 L470 378 Z" fill="#ffffff" fill-opacity="0.16"/>
+    <rect x="0" y="0" width="648" height="64" fill="#046eff" fill-opacity="0.14"/>
+  </g>
+  <text x="44" y="44" font-family="Poppins, Arial, sans-serif" font-size="28" font-weight="600" fill="#24436f" letter-spacing="2">SAMPLE ID CARD</text>
+  <rect x="44" y="92" width="168" height="200" rx="14" fill="#ffffff"/>
+  <circle cx="128" cy="166" r="42" fill="#7fa7d9"/>
+  <path d="M60 292 C60 236 92 212 128 212 C164 212 196 236 196 292 Z" fill="#7fa7d9"/>
+  <rect x="248" y="104" width="300" height="20" rx="10" fill="#4f78ad"/>
+  <rect x="248" y="146" width="340" height="14" rx="7" fill="#7fa7d9"/>
+  <rect x="248" y="178" width="280" height="14" rx="7" fill="#7fa7d9"/>
+  <rect x="248" y="210" width="320" height="14" rx="7" fill="#7fa7d9"/>
+  <rect x="248" y="250" width="200" height="14" rx="7" fill="#9fbde4"/>
+  <text x="44" y="338" font-family="Poppins, Arial, sans-serif" font-size="22" fill="#4f78ad" letter-spacing="3">000000-00-0000</text>
+  <g transform="rotate(-12 430 300)">
+    <rect x="330" y="268" width="210" height="64" rx="10" fill="none" stroke="#d93a3a" stroke-width="6"/>
+    <text x="435" y="314" text-anchor="middle" font-family="Poppins, Arial, sans-serif" font-size="38" font-weight="700" fill="#d93a3a" letter-spacing="6">SAMPLE</text>
+  </g>
+</svg>

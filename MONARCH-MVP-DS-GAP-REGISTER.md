@@ -6327,3 +6327,103 @@ against the chip's fill reads 3.93 / 3.01; it is not adjacent to the fill (a 2px
 - R117-6 (F7) The pre-mint ran the visual spec only; the full run after the mint covers the rest. Accepted.
 - R117-7 G98 is opened (DS round): a focused DS Field with auto height grows 2px (border 1px to 2px with no padding compensation, Field.css:116-123), so the Steward sheet moves 2px. The same family as G90.
 - R117-8 This supersedes the next-free line above: next free gap G100; next free Teku decision 77.
+
+## 2bf. Status at MVP Gate 120 (2026-12-04) — Flow 12 (the welcome); DS v2.19.0; Decisions 77–90 recorded; R120-1 … R120-14; the gap-number correction
+
+**Gate 120 Phase A built Flow 12 in a census** (`D:\Claude\_handoffs\gate120-phaseA\`). The pin moves `v2.18.0` ->
+`v2.19.0` (`dd9802aee5a607519e7ad5a5f130b00da46ef26a`); **the re-pin alone moved 0 of 632 baselines** (632 passed,
+30.7 min, digest `e83a9486…b278bc` before and after). This gate closes no gap. G107–G110 (below) are recorded here;
+the tally is not restated.
+
+### Correction — the next free gap is G109
+
+R117-8 above says "next free gap G100". **DS Gate 119 then opened G100–G106** (DS `CLAUDE.md`, Gate 119 §1: "Next free
+gap: G107"). **The review thread assigned G107 on 4 Dec**, and Gate 120's other `CodeInput` finding is **G108**, so
+Gate 120's build left the next free number at **G109**; the 5 Dec fix opened G109 and G110 (below), so **the next free
+number is G111**.
+
+- **G107 — OPEN, DS round (comment only).** DS `CodeInput.css:33` still says the 58 px literal is "conditional on
+  Decision 88"; Decision 88 = A is made.
+- **G108 — OPEN, DS round.** DS `CodeInput` ignores typing over a full value (a full code, then a further digit or a
+  `fill` of a new full code, leaves the old code). A user correcting a wrong code must delete first.
+
+### Decisions 77–90 (77–88 Teku, delegated to the review thread, 2 Dec 2026; overturnable)
+
+| | decision | built |
+|---|---|---|
+| 77 = B | a labelled demo sign-up; every drawn screen but the live camera and permissions; a demo line on each step; nothing typed is stored | yes |
+| 78 = D | name, address, phone, email pre-filled and editable, then discarded; ID, date of birth, gender and password fixed and read-only | yes (`Field isReadOnly`) |
+| 79 = G | every existing tester sees the welcome once on the first deploy | yes (nobody has the key) |
+| 80 = K | first launch only, plus "Show the welcome again" in Settings | yes |
+| 81 = L | "Skip" on every step after the welcome -> Home, marked done | yes (`HeaderDefault actionLabel`) |
+| 82 = N | "Log In" -> Home as the demo user, marked done; a demo line under the buttons | yes |
+| 83 = P | Light / Dark / System on the appearance step and in Settings; System is the default and follows the OS live | yes; **overturns Gate 87's Decision 6 = A** |
+| 84 = S | no text-size or voice cards | yes |
+| 85 = U | no permissions screen; "Finish Setup"; the step bar counts 6 | yes |
+| 86 = W | the persona keeps "Margaret Consuella" with consistent fictional values | `src/data/profile.ts` |
+| 87 = Y | the camera step is a still sample scan of a fictional card stamped SAMPLE | yes; no `getUserMedia` |
+| 88 = A | DS `CodeInput`'s 58 px literal (DS G102) | as shipped |
+| 89 = A (Teku, 4 Dec) | the welcome logo is Teku's re-export, mark and wordmark | `src/onboarding/logo_monarch_L.svg`, fills `currentColor`, container `--mapped-icon-primary-on-color` |
+| 90 = D (delegated, 4 Dec) | the welcome gradient's stops from the ramp so the small white text passes AA | `--brand-blue-600` -> `--brand-blue-500` |
+
+**The copy is approved** (4 Dec, the review thread, delegated by Teku) with edits: titles in title case (articles and
+short prepositions lower-case; questions in sentence case); "This is a demo app. There are no real accounts."; "This
+demo is available in Malaysia only."; "Sample Photo of an IC"; the password step's "This demo uses a fixed password,
+so there's nothing to type. There's no account, so it isn't saved."; the revealed value `monarch-demo`.
+
+**Divergences (recorded):** Figma draws the gradient `#0972ff` -> `#56adff`; shipped `--brand-blue-600` ->
+`--brand-blue-500` (Teku updates Figma later, owed). The supplied logo export is filled `icon/primary/default`; the
+welcome instance binds `icon/primary/on-color`, which is what ships (only the fill attributes changed).
+
+**Next free Teku decision: 91.**
+
+### Rulings R120-1 … R120-14 (review thread, 2 Dec 2026; overturnable)
+
+See `CLAUDE.md`, Gate 120, for the table of how each was met. Two are met differently from the wording:
+
+- **R120-9** (the flag pre-set for every existing test) is met with Playwright's `storageState` in the config, not an
+  init script in `gotoRoute`: an init script runs on every navigation including a reload, so it would put the flag back
+  and undo a test's own "Show the welcome again".
+- **R120-14** (Country): the drawn terms line is replaced by honest copy; a tap on the field opens a one-option picker
+  view, the Gate 74-B standard.
+
+### Two defects the census specs found, fixed before the pre-mint run
+
+- **"Show the welcome again", then finishing from a later step, brought the welcome straight back.** Finishing goes
+  BACK to the welcome's entry before replacing it with Home; that entry still carried the replay request, so the welcome
+  cleared the flag it had just set and the guard redirected. Fixed by reading the request once and replacing the entry
+  without it (the Gate 71 toast's shape). Caught by `onboarding.spec.ts` B12.
+- **A device whose storage can be written but not read was sent back to the welcome after Log In.** The flag's read
+  threw, so it read "not done". The read now falls back to the value this session set. Caught by `settings.spec.ts`'s
+  blocked-storage test, whose expectation changed: on such a device the welcome now shows first (R120-1, once per launch).
+
+### Findings (recorded, not fixed here)
+
+- **The welcome's drawn gradient fails AA for its small white text** (tagline 3.30, Log In 2.57, the demo line 2.49).
+  Resolved by Decision 90 = D: tagline 5.29, Log In 4.62, the demo line 4.51, headline 5.37, the Log In outline 4.57.
+- **Teku's first `logo_monarch_L.svg` held the mark only.** Resolved by Decision 89 = A (his re-export).
+- **At 375 the taller Settings page puts the fixed "Demo data restored." notice over the Reset card** (it floated over
+  blank space before). The G75 family; recorded, not fixed.
+- **React's StrictMode runs `<Navigate>`'s effect twice in development**, so the guard's redirect is two replaces
+  (no extra history entry). Recorded so a later count of replaces is not read as a defect.
+
+### Phase B's finding and the fix before the commit (5 Dec 2026)
+
+**R120-1 amended (the review thread, 5 Dec; overturnable): the replay does not clear the flag.** As first ruled, "Show
+the welcome again" cleared it, so the guard sent every route back to `/welcome`: device Back from the replayed welcome
+did not return to Settings, and further Backs left the app (against Gate 116's rule, G67's family). The thread's own
+ruling caused it. `clearOnboarded`, the `onboardingReplay` field and the replay effect are removed. Phase B also found
+four behaviours no test pinned (a refused flag write, Next on a wrong full code, the draft after leaving without a
+reload, the one `PROFILE`) and one held only by baselines (Date of Birth read-only); `onboarding.spec.ts` now pins
+them (27 tests; the suite is 2173 in 58 files). See `CLAUDE.md`, Gate 120. No baseline moved.
+
+- **G109 — OPEN, DS round.** The unselected theme-tile label is 3.32:1 in dark on the app's card (the DS G101 family,
+  which records 4.61 on its own surface). The colour comes from Teku's Figma.
+- **G110 — OPEN, UI round.** The drawn status-bar time "9:41" is very faint in dark on Settings and the onboarding
+  steps (seen in captures, not measured; pre-existing on Settings).
+- Recorded, no number: "Step X of 6" is the progress bar's name and is not announced by itself (the heading focus
+  announces each step); the step heading is focused on first load only on the dev server, under StrictMode (K2).
+- **Hygiene round, priority:** `npm audit` reports 5 (4 high, 1 moderate); six `react-router` advisories published
+  1 Dec 2026, fixed in 7.18.3–7.18.5 (installed 7.18.2). Not assessed against this app.
+
+**Next free: section `2bg`, gap `G111`, Teku decision `91`.**

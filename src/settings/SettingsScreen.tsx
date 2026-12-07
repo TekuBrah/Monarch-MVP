@@ -4,16 +4,16 @@ import {
   Icon,
   Modal,
   StatusBar,
-  Toggle,
 } from '@monarch/design-system'
-import { useState, useSyncExternalStore } from 'react'
+import { useId, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { SectionHeader } from '../components/SectionHeader'
+import { ThemeChoice } from '../components/ThemeChoice'
+import { WELCOME_PATH } from '../onboarding/onboardingSteps'
 import { FIAT_ACCOUNTS } from '../data/accounts'
 import { formatMyr } from '../data/format'
 import { resetToSeed, storeMode, subscribeStoreMode, type StoreMode } from '../persistence/store'
 import { raiseNotice } from '../shell/notices'
-import { useTheme } from '../theme/ThemeProvider'
 import './settings.css'
 
 /**
@@ -23,6 +23,11 @@ import './settings.css'
  * `onAvatarClick`, on `/` and `/finance`). Teku asked for "a page or screen"
  * holding Reset data and the dark-mode control (12 Oct 2026); nothing else is
  * here by ruling R87-2 — no profile editing, no placeholder rows.
+ *
+ * GATE 120: the Dark mode switch became an Appearance choice of Light / Dark /
+ * System (R120-8, Decision 83 = P) — the same three tiles the welcome's last
+ * step draws (`ThemeChoice`), so the two places that set the preference look
+ * the same — and a "Show the welcome again" row (Decision 80 = K) was added.
  *
  * UNDESIGNED WORK. No Figma frame draws a settings screen, a reset
  * confirmation or a storage notice (Gate 87 Phase A searched all seven pages).
@@ -63,7 +68,7 @@ function resetUnavailableReason(mode: StoreMode): string | null {
 export function SettingsScreen() {
   const navigate = useNavigate()
   const location = useLocation()
-  const { preference, setPreference } = useTheme()
+  const themeLabelId = useId()
   const mode = useSyncExternalStore(subscribeStoreMode, storeMode)
   const [isConfirming, setIsConfirming] = useState(false)
 
@@ -73,6 +78,12 @@ export function SettingsScreen() {
     if (location.key === 'default') navigate('/', { replace: true })
     else navigate(-1)
   }
+
+  // Decision 80 = K: open the welcome again, PUSHED over Settings, with the
+  // done-flag left as it is (R120-1 as amended). Back from the welcome returns
+  // here; finishing replaces the welcome's entry with Home, and Back from that
+  // Home returns here.
+  const showWelcome = () => navigate(WELCOME_PATH)
 
   const confirmReset = async () => {
     setIsConfirming(false)
@@ -92,14 +103,27 @@ export function SettingsScreen() {
       <div className="mvp-settings__body mvp-column">
         <section className="mvp-settings__section">
           <SectionHeader label="Appearance" />
+          <div className="mvp-settings__card mvp-settings__card--theme">
+            <span id={themeLabelId} className="mvp-settings__row-label type-body-m">
+              Theme
+            </span>
+            <p className="mvp-settings__row-body type-body-sm">
+              System follows your phone's light or dark setting.
+            </p>
+            <ThemeChoice labelledBy={themeLabelId} name="settings-theme" />
+          </div>
+        </section>
+
+        <section className="mvp-settings__section">
+          <SectionHeader label="Welcome" />
           <div className="mvp-settings__card">
-            <div className="mvp-settings__row">
-              <span className="mvp-settings__row-label type-body-m">Dark mode</span>
-              <Toggle
-                isChecked={preference === 'dark'}
-                onChange={(on) => setPreference(on ? 'dark' : 'light')}
-                ariaLabel="Dark mode"
-              />
+            <span className="mvp-settings__row-label type-body-m-semibold">Welcome screens</span>
+            <p className="mvp-settings__row-body type-body-sm">
+              Go through the welcome and the demo sign-up again. Your data and theme stay as they are.
+            </p>
+            {/* Its own class: the spec reaches Reset as `.mvp-settings__action .mn-btn`. */}
+            <div className="mvp-settings__welcome-action">
+              <Button variant="secondary" size="m" label="Show the welcome again" onClick={showWelcome} />
             </div>
           </div>
         </section>

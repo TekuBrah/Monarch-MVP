@@ -4,6 +4,7 @@ import { HeaderBg, Tabs } from '@monarch/design-system'
 import type { TabItem } from '@monarch/design-system'
 import { ComingSoon } from '../../components/ComingSoon'
 import { mediaUrl } from '../../config/media'
+import { PROFILE } from '../../data/profile'
 import { HomepageCrypto } from './HomepageCrypto'
 import { HomepageFiat } from './HomepageFiat'
 import { HOME_TAB_STATE_KEY, requestedHomeTab } from './homeTabs'
@@ -118,9 +119,9 @@ export function HomepageScreen() {
         background={
           <img className="mvp-home__header-bg" src={mediaUrl('banner')} alt="" />
         }
-        greeting="Hi, Margaret 👋"
-        avatarName="Margaret"
-        avatarSrc={mediaUrl('profile')}
+        greeting={`Hi, ${PROFILE.firstName} 👋`}
+        avatarName={PROFILE.firstName}
+        avatarSrc={mediaUrl(PROFILE.photoSlot)}
         statusBarTime="9:41"
         hasNotification
         onAvatarClick={openSettings}

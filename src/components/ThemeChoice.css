@@ -1,0 +1,125 @@
+/*
+  The theme tiles (Gate 120, Decision 83 = P). Geometry is Onboarding_09's
+  "Contrast/Theme" card, `I1266:14353;892:8480`: three 86-wide tiles in a
+  311-wide row with 4px around them (room for the 4px selection ring), so the
+  tiles sit 22.5 apart. The artwork is 86 x 135.39; 135 is the nearest whole
+  height, built from the ramp below (128 + 4 + 2 + 1 = 135).
+*/
+.mvp-theme-choice {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--brand-scale-200);
+  padding: var(--brand-scale-100);
+  /* The artwork's width reads this box (`cqw`) — see below. */
+  container-type: inline-size;
+}
+
+.mvp-theme-preview {
+  position: relative;
+  display: block;
+  /* 86 (Figma), or a third of the row when the row is narrower than three
+     tiles and their gaps — measured at 320, where three 86-wide tiles ran 8
+     past the card's padding. A tile sizes to its artwork, so the artwork is
+     what has to give; it keeps Figma's proportion. `cqw` is the row's own
+     width (a container unit, not a viewport one). */
+  width: min(
+    calc(var(--brand-scale-1400) + var(--brand-scale-300) + var(--brand-scale-50)),
+    calc((100cqw - 2 * var(--brand-scale-200) - 2 * var(--brand-scale-100)) / 3)
+  );
+  aspect-ratio: 86 / 135;
+  overflow: hidden;
+  border-radius: var(--brand-scale-200);
+}
+
+/* One drawn phone screen. Two of them stack in the System preview. */
+.mvp-theme-preview__screen {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--brand-scale-100);
+  padding: var(--brand-scale-200) var(--brand-scale-100);
+  border: var(--brand-scale-25) solid var(--theme-preview-border);
+  border-radius: var(--brand-scale-200);
+  background: var(--theme-preview-page);
+}
+
+/* The two themes, restated from the ramp their mapped tokens resolve to:
+   page (`--mapped-surface-page`), surface (`-elevation-default`), border
+   (`--mapped-border-subtlest-default`), text and primary. */
+.mvp-theme-preview__screen--light {
+  --theme-preview-page: var(--brand-white);
+  --theme-preview-surface: var(--brand-white);
+  --theme-preview-border: var(--brand-gray-400);
+  --theme-preview-text: var(--brand-slate-600);
+  --theme-preview-primary: var(--brand-blue-500);
+}
+
+.mvp-theme-preview__screen--dark {
+  --theme-preview-page: var(--brand-black);
+  --theme-preview-surface: var(--brand-gray-900);
+  --theme-preview-border: var(--brand-gray-500);
+  --theme-preview-text: var(--brand-gray-500);
+  --theme-preview-primary: var(--brand-blue-400);
+}
+
+/* System: the light screen keeps its left half, the dark one its right. */
+.mvp-theme-preview--system .mvp-theme-preview__screen--light {
+  clip-path: inset(0 50% 0 0);
+}
+
+.mvp-theme-preview--system .mvp-theme-preview__screen--dark {
+  clip-path: inset(0 0 0 50%);
+}
+
+.mvp-theme-preview__hero,
+.mvp-theme-preview__card {
+  display: block;
+  padding: var(--brand-scale-100);
+  border: var(--brand-scale-25) solid var(--theme-preview-border);
+  border-radius: var(--brand-scale-50);
+  background: var(--theme-preview-surface);
+}
+
+.mvp-theme-preview__hero {
+  height: calc(var(--brand-scale-1000) + var(--brand-scale-200));
+}
+
+.mvp-theme-preview__cards {
+  display: flex;
+  gap: var(--brand-scale-100);
+}
+
+.mvp-theme-preview__card {
+  flex: 1 1 0;
+  height: var(--brand-scale-1000);
+}
+
+.mvp-theme-preview__bar {
+  display: block;
+  width: 60%;
+  height: var(--brand-scale-50);
+  border-radius: var(--brand-scale-25);
+  background: var(--theme-preview-text);
+}
+
+.mvp-theme-preview__bar--short {
+  width: 70%;
+}
+
+.mvp-theme-preview__buttons {
+  display: flex;
+  gap: var(--brand-scale-100);
+  margin-top: auto;
+}
+
+.mvp-theme-preview__button {
+  flex: 1 1 0;
+  height: var(--brand-scale-200);
+  border: var(--brand-scale-25) solid var(--theme-preview-primary);
+  border-radius: var(--brand-scale-50);
+}
+
+.mvp-theme-preview__button--fill {
+  background: var(--theme-preview-primary);
+}

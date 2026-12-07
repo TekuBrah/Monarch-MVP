@@ -1,6 +1,6 @@
 import { BottomNavigation, Icon, IconObject } from '@monarch/design-system'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
-import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useTheme } from '../theme/ThemeProvider'
 import { chromeFor } from './chrome'
 import { NAV_ITEMS, REPURPOSED_NAV } from './navItems'
@@ -18,6 +18,8 @@ import {
   withStewardOpen,
 } from '../steward/stewardHistory'
 import { useStatusBarColor } from './useStatusBarColor'
+import { useOnboarded } from '../onboarding/onboardingFlag'
+import { WELCOME_PATH, stepOf } from '../onboarding/onboardingSteps'
 import './AppShell.css'
 
 export function AppShell() {
@@ -29,11 +31,23 @@ export function AppShell() {
   // EXPLICIT config, never inferred from what the screen renders (§5).
   const chrome = chromeFor(pathname)
 
+  // Gate 120 (R120-2): a device that has not seen the welcome is sent to it.
+  // THIS RUNS ONLY AFTER THE STORE IS READ: the shell renders only once
+  // `hydrate()` has resolved and set `data-store` on #root (`main.tsx`), so the
+  // redirect can never race the hydration. A deep link lands on the welcome,
+  // REPLACING its own entry; finishing goes to Home, not back to the link.
+  const onboarded = useOnboarded()
+  const needsWelcome = !onboarded && pathname !== WELCOME_PATH
+
+  // The welcome's first screen puts brand blue at y=0; its steps, the page.
+  const statusBar =
+    pathname === WELCOME_PATH && stepOf(location.state) === 'welcome' ? 'brand' : chrome.statusBar
+
   // Installed on Android the platform paints the status strip itself and grants
   // the app no region under it, so matching its colour to whatever this route
   // puts at y=0 is the only continuity available. Inert in a browser tab, by
   // construction — see useStatusBarColor for the full ruling.
-  useStatusBarColor(chrome.statusBar, theme)
+  useStatusBarColor(statusBar, theme)
 
   const items = NAV_ITEMS.map(({ path, ...item }) => ({
     ...item,
@@ -86,6 +100,8 @@ export function AppShell() {
     const kind = currentNotice()
     if (kind === 'coming-soon' || kind === 'send-refused') dismissNotice()
   }, [pathname])
+
+  if (needsWelcome) return <Navigate to={WELCOME_PATH} replace />
 
   return (
     <div className="mvp-shell">

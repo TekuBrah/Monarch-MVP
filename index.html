@@ -22,7 +22,9 @@
                          -> --brand-white      #ffffff
       The LIGHT value is the right one for background_color: a manifest carries
       one, it paints the splash before any CSS or JS runs, and ThemeProvider
-      initialises to 'light' unconditionally.
+      initialises to 'light' unconditionally. (Stale since Gate 87, which reads the stored
+      preference; since Gate 120 a device with no stored choice follows the OS. The
+      splash is still painted before any of that, so the light value stands.)
       public/manifest.webmanifest is NOT scanned by scripts/check-tokens.mjs
       (SCAN_DIRS = ['src'], SCAN_FILES = ['index.html']), so its two hex values must
       be re-derived by hand across a DS upgrade. Nothing will report that they drifted.
@@ -59,20 +61,27 @@
       dark-mode tester would watch a light page for that whole wait. It restates
       src/theme/themePreference.ts in ES5 — validate against the value list, resolve,
       apply — because an HTML script cannot import a module. e2e/settings.spec.ts
-      evaluates this exact script for every candidate stored value and asserts it
-      agrees with resolveTheme(parseThemePreference(value)). Change one, change both.
+      evaluates this exact script for every candidate stored value, with the OS set
+      light and set dark, and asserts it agrees with
+      resolveTheme(parseThemePreference(value), systemIsDark). Change one, change both.
+      GATE 120 (Decision 83 = P): 'system' follows the OS, and no stored value means
+      'system'; matchMedia can be missing or throw, which reads as a light OS.
       Storage can throw (blocked site data, some private modes): the catch leaves the
-      page light, the default. No Content-Security-Policy is set (netlify.toml); one
+      preference at its default, 'system'. No Content-Security-Policy is set (netlify.toml); one
       with script-src would have to carry this script's hash.
     -->
     <script>
       (function () {
-        var preference = 'light'
+        var preference = 'system'
         try {
           var stored = window.localStorage.getItem('monarch-mvp:theme')
-          if (stored === 'light' || stored === 'dark') preference = stored
+          if (stored === 'light' || stored === 'dark' || stored === 'system') preference = stored
         } catch (e) {}
-        var theme = preference === 'dark' ? 'dark' : 'light'
+        var systemIsDark = false
+        try {
+          systemIsDark = !!window.matchMedia('(prefers-color-scheme: dark)').matches
+        } catch (e) {}
+        var theme = preference === 'system' ? (systemIsDark ? 'dark' : 'light') : preference
         if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark')
       })()
     </script>

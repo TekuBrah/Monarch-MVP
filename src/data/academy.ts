@@ -1,9 +1,11 @@
 import type { CardFeaturesAccent, CardFeaturesVariant, IconName, IconObjectColor } from '@monarch/design-system'
+import { PROFILE } from './profile'
 
 /**
  * Flow 2 — Monarch Academy (Gate 109). THE ACADEMY'S CONTENT, AS DATA.
  *
- * A data-only module (R106-7, R107-7): type-only imports, no UI, no router. It is
+ * A data-only module (R106-7, R107-7): type-only imports — plus, since Gate 120,
+ * the data-only `profile.ts`, which imports nothing — no UI, no router. It is
  * a CONSTANT OUTSIDE `seedFingerprint` (like `RECIPIENTS`), so editing a label
  * here resets no tester's saved data. Colours are DS variant / accent / hue
  * NAMES, never a hex value (A20).
@@ -203,9 +205,8 @@ export const ACADEMY_COURSES: AcademyCourse[] = [
 /**
  * The first name "Start here, {first name}" prints (Decision 49).
  *
- * THE APP HOLDS NO PROFILE RECORD. The same literal is written in
- * `HomepageScreen.tsx` ("Hi, Margaret", `avatarName`) and `FinanceScreen.tsx`
- * (`avatarName`). Consolidating the three into one profile constant is a fork in
- * the Gate 109 record, not done here.
+ * Until Gate 120 the app held no profile record and this was one of three
+ * literals. It now reads the demo persona (`data/profile.ts`, R120-6, pulling
+ * R109-4 forward), as Home and Finance do.
  */
-export const ACADEMY_FIRST_NAME = 'Margaret'
+export const ACADEMY_FIRST_NAME = PROFILE.firstName

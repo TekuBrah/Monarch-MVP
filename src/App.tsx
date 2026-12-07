@@ -15,6 +15,7 @@ import { SendScreen } from './flows/transfer/SendScreen'
 import { TransferDoneScreen } from './flows/transfer/TransferDoneScreen'
 import { NewRecipientScreen } from './flows/transfer/NewRecipientScreen'
 import { AcademyScreen } from './flows/academy/AcademyScreen'
+import { OnboardingScreen } from './onboarding/OnboardingScreen'
 
 /**
  * The route table. One place to see every screen in the app (architecture
@@ -97,6 +98,11 @@ export default function App() {
             Wisdom as in-screen tab state (B7). Opened from Home's promo band and
             its Explore link (R107-5). */}
         <Route path="academy" element={<AcademyScreen />} />
+
+        {/* Flow 12 (Gate 120) — the welcome and its labelled demo sign-up. One
+            route; each step is its own history entry (R120-3). The shell sends a
+            device that has not seen it here first (R120-2). */}
+        <Route path="welcome" element={<OnboardingScreen />} />
 
       </Route>
     </Routes>
