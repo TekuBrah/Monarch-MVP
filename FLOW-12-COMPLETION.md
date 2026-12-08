@@ -206,7 +206,7 @@ birth (month "42").
 | **Nothing stored but the flag and the theme** | `onboardingFlag.ts` and `themePreference.ts` are the only writers; onboarding writes nothing to IndexedDB | `onboarding.spec.ts` asserts the stored records are empty and the only `localStorage` key is the flag; B2's live check found the typed strings in no storage [reported] |
 | **The draft is session-only** | `useState` in `OnboardingScreen` (R120-4) | B17 (a typed name is gone after Skip and a replay, with no reload) |
 | **Never an ID number, password or PIN in storage** | IC, date of birth, gender and password are fixed read-only values from `PROFILE` and `DEMO_PASSWORD`; the code is the demo's own | the same storage assertions; B6 and B8 (read-only) |
-| **Nothing labelled AI or smart** | `onboardingCopy.ts` header: "No account, no verification, no 'secure', no 'smart', no personalisation" | the copy approval (4 Dec) |
+| **Nothing labelled AI or smart** | `onboardingCopy.ts` header: `No account, no verification, no "secure", no "smart", no personalisation` | the copy approval (4 Dec) |
 | **The persona is a sample** | `PROFILE`, with the PB 19 IC (§4.1) | B14 (one `PROFILE`; no reader spells "Margaret") |
 | **Every sign-up step says it is a demo** | `COPY.demoLine` on each step; the welcome's "This is a demo app. There are no real accounts." | the walk states (`ONBOARDING_STATES`) |
 
@@ -351,7 +351,7 @@ re-minted 28 of the 48 for the approved copy, the logo and the gradient. [report
 | **G107** | DS `CodeInput.css:33` still says the 58 px literal is "conditional on Decision 88" | open, DS round (a comment fix) |
 | **G108** | `CodeInput` ignores typing over a full value; the user must delete first | open, DS round |
 | **G109** | the unselected theme-tile label is 3.32:1 in dark on the app's card | open, DS round |
-| **G110** | the drawn status-bar time "9:41" is faint in dark on Settings and the steps (seen, not measured) | open, UI round |
+| **G110** | the drawn status-bar time "9:41" is very faint in dark on Settings and the steps (seen, not measured) | open, UI round |
 
 **Next free gap: G111.** G100–G106 are recorded in the DS repo's `CLAUDE.md` only; G107–G110 in the MVP register §2bf.
 
@@ -457,7 +457,7 @@ All insert-only except the four slips Gate 121 was asked to fix, which are corre
 - **Slip 1 — the register's R120-9 line** gave the old reason (that an init script would "undo a test's own 'Show the
   welcome again'"); the replay no longer clears anything. Corrected at Gate 121 to the reason that holds: an init script
   runs on every navigation, including a reload, so it would put the flag back under a test that removes it and reloads,
-  and it would not reach the six specs that navigate without `gotoRoute`.
+  and it would not reach navigations that bypass `gotoRoute`.
 - **Slip 2 — two headings said "G109"** (`CLAUDE.md`'s Gate 120 "Corrections" bullet and the register §2bf subheading)
   while their bodies give G111. Corrected at Gate 121 to name what each covers.
 - **Slip 3 — `e2e/harness.ts`'s comment above `ONBOARDED_STORAGE_STATE`** gave the same stale reason as slip 1. Comment
@@ -465,6 +465,16 @@ All insert-only except the four slips Gate 121 was asked to fix, which are corre
 - **Slip 4 — the close-check "expect 0" weakness** is recorded in register §2bg, not fixed here (§14).
 - **The MVP register's R117-8 said "next free gap G100";** DS Gate 119 then opened G100–G106, and Gate 120 opened
   G107–G110. Already corrected at Gate 120; next free G111.
+- **Corrected at Gate 122 (Gate 121 Phase B, `gate121-phaseB\REPORT.md` §3, NITs 1–3), in place:**
+  - **Slip 1's reason, again.** It said an init script "would not reach the six specs that navigate without
+    `gotoRoute`". The count of six is right, but four of those specs also call `gotoRoute`, so the sentence overstated.
+    It now reads "would not reach navigations that bypass `gotoRoute`", here and in the register's R120-9 line. The
+    `harness.ts` comment was already exact and is unchanged.
+  - **§5 quoted the copy rule in single quotes** (`no 'secure', no 'smart'`); `onboardingCopy.ts:9-10` uses double
+    quotes. The quotation now matches the source.
+  - **§10.1 called G110 "faint";** the register says "very faint". Now "very faint".
+  - **§15.2 called Flow 3's record an outline** with `[to fill]` markers; true at Gate 121. Gate 122 finished it, and the
+    row now says so. §16 items 3 and 4 record the Gate 121 brief's premises and are left as written.
 
 ---
 
@@ -503,7 +513,7 @@ All insert-only except the four slips Gate 121 was asked to fix, which are corre
 |---|---|
 | 1 Homepage, 7 Finance overview and holdings, 8 Transactions | **none** — built before the record convention began (the first, `FLOW-9-COMPLETION.md`, was written at Gate 65) |
 | 2, 4, 5, 6, 9, 10, 11 | `FLOW-N-COMPLETION.md`, finished |
-| 3 Steward | `FLOW-3-COMPLETION.md` is an **outline** with `[to fill]` markers, plus a Gate 117 addendum; no Flow 3 record gate has run |
+| 3 Steward | `FLOW-3-COMPLETION.md`, an outline from Gate 116 Phase A, **finished at Gate 122** |
 | 12 Onboarding | this file |
 
 ### 15.3 The gate list

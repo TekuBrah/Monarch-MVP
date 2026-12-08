@@ -21936,3 +21936,52 @@ G109 (this file's Gate 120 "Corrections" bullet and register §2bf's subheading)
    7.18.3–7.18.5; installed 7.18.2) and `npm audit` (5: 4 high, 1 moderate).
 
 **Next free: section `2bh`, gap `G111`, Teku decision 91.**
+
+## Flow 3 completion record (Gate 122)
+
+**FLOW 3 IS CLOSED AS A BUILD, AND ITS RECORD IS `FLOW-3-COMPLETION.md` AT THE REPO ROOT, NOW FINISHED.** It was an
+outline from Gate 116 Phase A with `[to fill]` markers and a Gate 117 addendum; Gate 122 filled the markers, folded the
+addendum into the body and listed every correction to the outline's text (its §12). Read it first, before any Steward
+work, before a later flow adds a question, an overlay over a tabbed screen or a new tabbed screen, and before a gate
+touches `src/steward/`, `src/data/steward.ts`, the Steward derivations or `src/shell/screenTab.ts`. It covers the sheet
+and how it opens, the history and the tab under it, the matcher, the thread, the seed's figures, **the honesty rules and
+where each is enforced** (fixed rules, not a person or an AI; no financial advice; no model, no backend, no key),
+Decisions 64–76 and the R113 / R116 / R117 / DS R115 rulings, the gaps (G67 closed; G91–G93 opened and closed; G95–G99
+open), the verification and the walks, and the gate list 114–117. The per-gate sections above ("Flow 3 — the Monarch
+Steward" and "Steward polish (Gate 117)") remain the evidence behind it. **Do not restate its content here.** If the two
+disagree, re-derive from disk, correct whichever is wrong, and say so.
+
+Gate 122 wrote documents only: no file under `src/`, `e2e/` or `public/` changed; every baseline is byte-identical (680,
+digest `d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74`); `--list` 2173 tests in 58 files. No DS
+re-pin: v2.19.0 applies throughout. Register §2bh records the gate; the tally does not move.
+
+**Gate 121's close, re-derived from git:** `mvp-gate121` (tag object `8fbdf32e41e3810d2e97aca98c3ec2841c6b8bd5`) points
+at `0d687085e48c82b77c12f75477cc91b4ca92764a`, which is also `HEAD` and `origin/main`; commit 2026-12-08 01:15 +0800,
+tag 01:16; 4 paths (1 added, 3 modified). **105 tags.** Netlify Published `main@0d68708` on 8 Dec [verified, Teku].
+
+**Figures for Flow 3, re-derived at Gate 122 on `git archive` copies of the tags:** 2031 tests in 57 files at
+`mvp-gate116`, **2050 in 57 at `mvp-gate117`** (`steward.spec.ts` 45 -> 64); 632 baselines at both (digests
+`6190065f…cb82e0`, `e83a9486…b278bc`); 75 paths in the Gate 116 commit (53 added, 18 modified, 4 deleted) and 36 in
+Gate 117's (all modified). **The Gate 117 walk** (Teku's Android phone, 2 Dec): "All tests good" [reported, Teku's
+words]. **Not verified for Flow 3:** the walk's optional TalkBack step (its result was not reported) and WebKit / iOS
+(never tested).
+
+**Three Flow 12 wording slips were fixed** (Gate 121 Phase B's NITs 1–3): "the six specs that navigate without
+`gotoRoute`" became "navigations that bypass `gotoRoute`" (in the register's R120-9 line and the record's §13; four of
+those six specs also call `gotoRoute`); §5's quote of the copy rule now uses the source's double quotes; §10.1's G110 is
+"very faint", as the register says. Each is listed in `FLOW-12-COMPLETION.md` §13.
+
+**Flows 1, 7 and 8 have no completion record, by ruling.** They predate the record convention (the first was
+`FLOW-9-COMPLETION.md`, Gate 65); their history is in this file, and the review thread has ruled their records optional,
+owned by the hygiene round. **Every flow, 1 to 12, is built; Flows 2–6 and 9–12 have finished records.**
+
+**THE AGREED ORDER FROM HERE:**
+
+1. the retrofit remainder: an Opus Phase A on route-change focus (Decision 63);
+2. the UI integration round;
+3. the DS round;
+4. native Android packaging;
+5. the hygiene round, with the **`react-router` patch first**, then `npm audit`, the optional Flow 1 / 7 / 8 records, and
+   git's `no corresponding .pack` warning for four `.idx` files (register §2bh).
+
+**Next free: section `2bi`, gap `G111`, Teku decision 91.**

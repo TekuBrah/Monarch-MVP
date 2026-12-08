@@ -6383,8 +6383,9 @@ See `CLAUDE.md`, Gate 120, for the table of how each was met. Two are met differ
 
 - **R120-9** (the flag pre-set for every existing test) is met with Playwright's `storageState` in the config, not an
   init script in `gotoRoute`: an init script runs on every navigation including a reload, so it would put the flag back
-  under a test that removes it and reloads (`onboarding.spec.ts` does), and it would not reach the six specs that
-  navigate without `gotoRoute`. (Reason corrected at Gate 121; the replay no longer clears the flag.)
+  under a test that removes it and reloads (`onboarding.spec.ts` does), and it would not reach navigations that bypass
+  `gotoRoute`. (Reason corrected at Gate 121; the replay no longer clears the flag. Wording corrected at Gate 122: four of
+  the six specs that navigate directly also call `gotoRoute`.)
 - **R120-14** (Country): the drawn terms line is replaced by honest copy; a tap on the field opens a one-option picker
   view, the Gate 74-B standard.
 
@@ -6463,3 +6464,36 @@ true verdict (Gate 120 Phase B and B2; DS Gate 119 Phase B2).
   installed status strip, Reset data then reload, and WebKit / iOS were not walked.
 
 **Next free: section `2bh`, gap `G111`, Teku decision `91`.**
+
+## 2bh. Status at MVP Gate 122 (2026-12-08) — the Flow 3 record; three Flow 12 wording slips
+
+**Gate 122 finished `FLOW-3-COMPLETION.md`** (an outline since Gate 116 Phase A) and changed no behaviour: no file under
+`src/`, `e2e/` or `public/`, no baseline, no `package.json` or lockfile. State at `mvp-gate121`
+(`0d687085e48c82b77c12f75477cc91b4ca92764a`): 2173 tests in 58 files, 680 baselines (digest
+`d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74`), schema v6, DS `v2.19.0`, 105 tags. **This gate
+opens and closes no gap; the tally does not move.**
+
+### Flow 3's gaps, as the record states them (§2bd, §2be; nothing changed here)
+
+G67 closed at Gate 116; G91, G92, G93 opened and closed by DS v2.18.0; G94 never assigned; **G95, G96, G97, G98 and G99
+open, DS round.** §2bd's heading names G95 and G96 only and its body says "Would be G97" above the R116-19 line that opens
+it; §2be's body says "proposed as G98" above R117-7. Both are read with their later lines, as each section already says.
+
+### The three Flow 12 wording slips (Gate 121 Phase B, `gate121-phaseB\REPORT.md` §3, NITs 1–3)
+
+- **R120-9's line in §2bf** said an init script "would not reach the six specs that navigate without `gotoRoute`". Six
+  spec files call `.goto(` directly, but four of them (`dates`, `onboarding`, `persistence`, `settings`) also call
+  `gotoRoute`; only `capture-diagnostics` and `ocr` never do. Corrected in place to "would not reach navigations that
+  bypass `gotoRoute`", with a dated note. The same in `FLOW-12-COMPLETION.md` §13.
+- **`FLOW-12-COMPLETION.md` §5** quoted the copy rule in single quotes; `onboardingCopy.ts:9-10` uses double quotes.
+- **`FLOW-12-COMPLETION.md` §10.1** called G110 "faint"; §2bf says "very faint".
+
+### Hygiene list, added
+
+- **git warns `no corresponding .pack` for four `.idx` files** in `.git/objects/pack` (`pack-08d31e82…`, `pack-c7360d98…`,
+  `pack-cf12b29a…`, `pack-de69c7cb…`), seen by `git count-objects -v` (which also reports 4 garbage files). Present
+  before Gate 121 and harmless to every command so far; to be checked in the hygiene round, not repaired here.
+- **The optional completion records for Flows 1, 7 and 8** (ruled optional by the review thread; their history is in
+  `CLAUDE.md`).
+
+**Next free: section `2bi`, gap `G111`, Teku decision `91`.**
