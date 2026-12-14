@@ -98,7 +98,7 @@ export function SettingsScreen() {
       <StatusBar mode="Light" time="9:41" />
       {/* `hasSubtitle={false}` IS LOAD-BEARING: `HeaderDefault` defaults it to
           true with the literal "Subtitle" (the omitted-prop trap). */}
-      <HeaderDefault title="Settings" hasSubtitle={false} onBack={back} />
+      <HeaderDefault title="Settings" titleAs="h1" hasSubtitle={false} onBack={back} />
 
       <div className="mvp-settings__body mvp-column">
         <section className="mvp-settings__section">

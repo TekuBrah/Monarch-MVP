@@ -17,6 +17,7 @@ import { holdingValue, transactionHasReceipt } from '../../data/derive'
 import { DetailRows } from './components/DetailRows'
 import { HoldingHero } from './components/HoldingHero'
 import { ReminderModal, StatementModal } from './components/PresetModals'
+import { backToFinanceTab } from './financeTabs'
 import { holdingFields } from './holdingFields'
 import './finance.css'
 
@@ -69,9 +70,10 @@ export function HoldingDetailScreen() {
       <StatusBar mode="Light" time="9:41" />
       <HeaderDefault
         title={holding.name}
+        titleAs="h1"
         subtitle={holding.category}
         hasSubtitle
-        onBack={() => navigate('/finance')}
+        onBack={() => backToFinanceTab(navigate, 'overview')}
       />
 
       <div className="mvp-finance-detail__body">

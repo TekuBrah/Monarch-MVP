@@ -1,5 +1,5 @@
 import { Button, Field, HeaderDefault, OptionList, Select, StatusBar } from '@monarch/design-system'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAccounts } from '../../accounts/AccountsProvider'
 import { BANK_DIRECTORY } from '../../data/bankDirectory'
@@ -13,6 +13,7 @@ import {
   transferDetailsFrom,
 } from '../../data/derive'
 import { currentNotice, dismissNotice, raiseNotice } from '../../shell/notices'
+import { PAGE_HEADING_SELECTOR, hasUserActed } from '../../shell/routeFocus'
 import { useTouchedValidation } from '../finance/useTouchedValidation'
 import {
   ACCOUNT_TYPE_OPTIONS,
@@ -113,6 +114,24 @@ export function NewRecipientScreen() {
     if (currentNotice() === 'coming-soon') dismissNotice()
   }, [step])
 
+  // Gate 123 (R123-5): the three steps share one route, so the shell's route
+  // focus never sees them change. As onboarding's steps do (R120-5): on a STEP
+  // change — forward or Back, never on mount — start at the top and focus the
+  // page heading ("New Transfer", the step its subtitle). Only after a user
+  // action, so a reload that sends a draftless step back to the first moves
+  // nothing (R123-7). A picker opening keeps the step, so it is not one.
+  // Keyed on the step VALUE, not a first-run flag: StrictMode runs a mount
+  // effect twice, and a flag would read the second run as a step change.
+  const shownStep = useRef<Step | null>(null)
+  useEffect(() => {
+    const previous = shownStep.current
+    shownStep.current = step
+    if (previous === null || previous === step) return
+    if (!hasUserActed()) return
+    window.scrollTo(0, 0)
+    document.querySelector<HTMLElement>(PAGE_HEADING_SELECTOR)?.focus({ preventScroll: true })
+  }, [step])
+
   // THE SAVE'S LANDING: back on the first step's entry, swap it for the amount
   // screen. If that entry is the app's first (a deep link to /transfer/new),
   // put the picker under it so Back from the amount screen stays in the app.
@@ -149,6 +168,7 @@ export function NewRecipientScreen() {
       <StatusBar mode="Light" time="9:41" />
       <HeaderDefault
         title="New Transfer"
+        titleAs="h1"
         subtitle={picker ? PICKERS[picker].subtitle : SUBTITLE[step]}
         onBack={back}
       />

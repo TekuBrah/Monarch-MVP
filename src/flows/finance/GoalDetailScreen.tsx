@@ -33,7 +33,7 @@ import {
   GoalFormModal,
 } from './components/GoalFormModal'
 import { TopUpModal } from './components/TopUpModal'
-import { FINANCE_TAB_STATE_KEY, GOAL_DELETED_STATE_KEY } from './financeTabs'
+import { FINANCE_TAB_STATE_KEY, GOAL_DELETED_STATE_KEY, backToFinanceTab } from './financeTabs'
 import { goalSettingsOf, type GoalSettings } from './goalDraft'
 import './finance.css'
 
@@ -102,7 +102,8 @@ export function GoalDetailScreen() {
   const goal = goals.find((g) => g.id === goalId)
 
   const backToPlansTab = useCallback(
-    () => navigate('/finance', { state: { [FINANCE_TAB_STATE_KEY]: 'plans' } }),
+    // Gate 123 (R123-6b): back, not a new /finance entry — see `financeTabs.ts`.
+    () => backToFinanceTab(navigate, 'plans'),
     [navigate],
   )
 
@@ -340,7 +341,7 @@ export function GoalDetailScreen() {
           true with the literal "Subtitle" (the Gate 48 omitted-prop trap).
           Figma draws no action on the right of this header - its right slot is
           an empty 20x20 frame - so `actionLabel` is omitted, not blanked. */}
-      <HeaderDefault title={goal.name} hasSubtitle={false} onBack={backToPlansTab} />
+      <HeaderDefault title={goal.name} titleAs="h1" hasSubtitle={false} onBack={backToPlansTab} />
 
       <div className="mvp-goal-detail__body">
         <section className="mvp-column">

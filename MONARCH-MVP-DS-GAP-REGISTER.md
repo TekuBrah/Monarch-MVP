@@ -6497,3 +6497,60 @@ it; §2be's body says "proposed as G98" above R117-7. Both are read with their l
   `CLAUDE.md`).
 
 **Next free: section `2bi`, gap `G111`, Teku decision `91`.**
+
+## 2bi. Status at MVP Gate 123 (2026-12-10) — route-change focus (Decision 63); the DS v2.20.0 re-pin
+
+**Gate 123 moves focus on a route change** (`src/shell/routeFocus.ts`, called by `AppShell`) and re-pins the DS to
+`v2.20.0` (`ddd0364291e75809fd6fb9d75f6b87dea0bb0ea8`), whose `HeaderDefault titleAs` and `HeaderBg headingTarget` give
+every header screen a page heading (DS Gate 124, which existed for this gate: DS R97-8 (1) recorded that no DS header
+renders a heading). State at `mvp-gate122` (`9b836967814606fbf93c517ab06a9b467dab8bbd`): 2173 tests in 58 files, 680
+baselines (digest `d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74`), schema v6, DS `v2.19.0`, 106 tags.
+After: 2254 tests in 59 files, 680 baselines (unchanged), schema v6, DS `v2.20.0`. **This gate opens and closes no gap;
+it proposes one (G111). The tally does not move.**
+
+### The rulings (the review thread, 9 Dec 2026, under Teku's delegation; overturnable)
+
+| | ruling | as built |
+|---|---|---|
+| R123-1 | Move focus on a route change; no route announcer | `useRouteFocus`; nothing announces |
+| R123-2 | The target is the screen's visible title as `<h1 tabIndex={-1}>`, no ring, via the DS opt-ins; the success page's `<h1>` gains `tabIndex`; `/welcome` keeps its own; `/more`'s `ComingSoon` gets a level prop; Home's greeting is the heading, the emoji hidden IF the prop takes a node; the country-picker view opts in | all built; **the `greeting` prop is `string` only, so the emoji stays in the heading** (G111, proposed) |
+| R123-3 | DS v2.20.0 first; no stand-in heading | Phase A's visually hidden stand-in is gone |
+| R123-4 | A pathname change after a user action; an open modal dialog that holds focus wins; "already inside `<main>`" only with a real case and a test | **the `<main>` half is dropped**: no screen places focus on mount after a path change (every `.focus()` in `src/` read) |
+| R123-5 | The new-recipient steps focus the heading on a step change | built, keyed on the step value, after a user action only |
+| R123-6 | Back restores the control that left, by `history.state.idx`; else the heading; Forward focuses the heading | built |
+| R123-6b | The four drill-down header Backs go back; a first entry replaces with `/finance` on its tab | `backToFinanceTab` |
+| R123-6c | Plans and Budget write the tab before pushing a drill-down | `pushFromFinanceTab` |
+| R123-7 | Nothing on first load, reload, deep link, the guard, an unknown-id deep link; a click counts | built; T5, T6, T7, T14 |
+| R123-8 | The Steward's Tab-after-tap: not built | **recorded for the UI integration round** (the Steward's next touch: focus the newest turn, not the whole log) |
+| R123-9 | `document.title` per route: not built | **recorded for the UI integration round** (`index.html:56` is a static "Monarch MVP"; WCAG 2.4.2) |
+| R123-10 | One hook in `AppShell`, target found in the DOM | `main h1[tabindex="-1"]` |
+| R123-11 | A forward PUSH or REPLACE after a user action scrolls to the top first; POP is the browser's | built; T11 |
+| — | The success page's `role="status"` hero stays | stays; the TalkBack walk decides |
+
+### Proposed
+
+- **R123-12 (proposed): onboarding's step-change focus is keyed on the step value.** Its first-run flag was defeated by
+  StrictMode's double mount effect on the dev server (Gate 120's K2), so a first load — and the guard's redirect to
+  `/welcome` — focused the heading. Built in the prototype; production never had it. If declined, `route-focus.spec.ts`
+  T6 must assert the welcome's own heading instead of `<body>` on the dev server.
+- **G111 (proposed, DS round): `HeaderBg`'s `greeting` is `string` only**, so a decorative emoji in it — Home's "👋" — is
+  part of the page heading's accessible name. A node-typed greeting (or a decorative-suffix prop) would let the app hide
+  it. Not opened: a proposal for the thread.
+
+### Found, and recorded
+
+- **Phase B found four test holes in `route-focus.spec.ts` and they were fixed before the commit** (test-only): T16 "a
+  Plans commitment" pressed Back before the drill-down rendered (flaked 5 in 15; now waits for the heading, 20 of 20); T8
+  could not see a transient heading focus; T3 Forward used no control on Settings; T15 skipped non-default tabs (+9
+  tests, 72 -> 81). Mutation set on the fixed spec: 25 of 25 proved, two equivalent by probe. See `CLAUDE.md` Gate 123.
+- **Phase A's census slip on `gate120-fix`** (Phase A `REPORT.md` §2.6): a failed `sed` path substitution ran
+  `census-modules.ps1 create` against `D:\Claude\_handoffs\gate120-fix\census`, re-creating 93 + 158 junctions there;
+  Phase A removed them with `rmdir` (0 left). Whether that old census had junctions before is unknown. Phase A2's copy of
+  the script takes its base as a required parameter and refuses any path outside `gate123-phaseA2`.
+- **A drill-down reached from the Steward** now goes Back to the screen the sheet was opened over (its history), not to a
+  new Finance Overview entry — a consequence of R123-6b.
+- **The census needs a real `npm install` for a re-pin**; a node_modules of junctions would let `npm` write through them
+  into the repo's. Phase A2 ran `npm ci` then the by-name install in the census, and lent that census's packages to the
+  prototype census by junction.
+
+**Next free: section `2bj`, gap `G111` (proposed above, not opened), Teku decision `91`.**

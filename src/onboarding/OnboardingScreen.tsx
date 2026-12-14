@@ -98,12 +98,15 @@ export function OnboardingScreen() {
 
   // Focus the step's heading when the STEP changes (R120-5), never on mount: a
   // screen that just loaded keeps the platform's own focus, like every other.
-  const firstStep = useRef(true)
+  // Gate 123 (R123-12, proposed): keyed on the step VALUE, not a first-run flag.
+  // StrictMode runs a mount effect twice, and the flag read the second run as a
+  // step change, so on the dev server a first load focused the heading (Gate 120's
+  // K2) — and the guard's redirect to the welcome looked like a focus move.
+  const shownStep = useRef<StepId | null>(null)
   useEffect(() => {
-    if (firstStep.current) {
-      firstStep.current = false
-      return
-    }
+    const previous = shownStep.current
+    shownStep.current = step
+    if (previous === null || previous === step) return
     window.scrollTo(0, 0)
     headingRef.current?.focus({ preventScroll: true })
   }, [step])
@@ -188,7 +191,12 @@ export function OnboardingScreen() {
     return (
       <div className="mvp-onboarding">
         <StatusBar mode="Light" time="9:41" />
-        <HeaderDefault title={COPY.country.pickerTitle} subtitle={COPY.country.pickerSubtitle} onBack={() => navigate(-1)} />
+        <HeaderDefault
+          title={COPY.country.pickerTitle}
+          titleAs="h1"
+          subtitle={COPY.country.pickerSubtitle}
+          onBack={() => navigate(-1)}
+        />
         <div ref={picking.picker} className="mvp-onboarding__picker">
           <OptionList
             selectionMode="single"

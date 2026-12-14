@@ -21985,3 +21985,139 @@ owned by the hygiene round. **Every flow, 1 to 12, is built; Flows 2–6 and 9�
    git's `no corresponding .pack` warning for four `.idx` files (register §2bh).
 
 **Next free: section `2bi`, gap `G111`, Teku decision 91.**
+
+## Route-change focus, and the DS v2.20.0 re-pin (Gate 123)
+
+The pin moved `v2.19.0` (`dd9802ae…`) -> **`v2.20.0`** (`ddd0364291e75809fd6fb9d75f6b87dea0bb0ea8`), installed by name.
+There is no MVP Gate 124: DS Gate 124 shipped v2.20.0 (`HeaderDefault titleAs?: 'span' | 'h1'`, `HeaderBg
+headingTarget?: 'none' | 'title' | 'greeting'`; an opted-in title is `<h1 tabIndex={-1}>`, `margin: 0`, no outline on
+`:focus`; both defaults are the v2.19.0 markup byte for byte). **The re-pin alone moved 0 baselines** (Phase A2, census:
+2171 passed / 2 failed, the two census-only `baselines.spec.ts` git arms; 0 `writing actual`; digest unchanged). **|WALK| stays 170, `ROUTES` 38, `OVERLAY_STATES` 111, `STORE_STATES` 12; baselines 680 -> 680 (0 changed,
+0 added, 0 deleted; digest `d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74` unchanged); tests 2173 ->
+2254 in 59 files.** No schema change (stays 6), no stored field, no `seedFingerprint` change: no tester is reset.
+`lint:tokens` scans **155** files (154 + `routeFocus.ts`) with the same **5** exemptions. Phase A (Opus, 9 Dec)
+investigated and probed it (`D:\Claude\_handoffs\gate123-phaseA\`); Phase A2 (Opus, 10–11 Dec) built the final prototype on
+v2.20.0 in a census (`D:\Claude\_handoffs\gate123-phaseA2\`). **Teku does every git write.** Register `2bi` carries the
+rulings, the findings and the proposed gap.
+
+**THE DECISION AND THE RULINGS.** Decision 63 = A (delegated, register `2bb`) put route-change focus in the retrofit
+series, as "Gate 115"; Flows 3 and 12 came first, so it lands as Gate 123. R123-1 … R123-11 were ruled by the review
+thread on 9 Dec under Teku's delegation (overturnable); R123-12 is proposed (below).
+
+### What happens now, and what does not
+
+`useRouteFocus` (`src/shell/routeFocus.ts`), called once by `AppShell` before the guard's early return (R123-10):
+
+| navigation | focus goes to | scroll |
+|---|---|---|
+| a PUSH or REPLACE to another path, after a user action | the new screen's page heading, `main h1[tabindex="-1"]` (`PAGE_HEADING_SELECTOR`), `preventScroll` | to the top first (R123-11) |
+| Back (a POP to a lower `history.state.idx`) | the control that started the forward navigation out of that entry, found again by position and accessible name; else the heading (R123-6) | the browser's own; a plain `focus()` scrolls only if the control is off screen |
+| Forward (a POP to a higher index) | the heading | the browser's own |
+| first load, reload, deep link, the guard's replace to `/welcome`, an unknown-id redirect on a deep link | **nothing** — no pointer, key or click has happened in this page load (R123-7) | nothing |
+| a same-path change: a tab, the Steward sheet, the review / alert / fee entries, in-view pickers | **nothing** — the systems that own them | nothing |
+| a focus already inside an open modal dialog (`[aria-modal="true"]`) after the commit | **left there** — "View transaction" opens the detail sheet from location state (R123-4) | — |
+
+- **A `click` counts as a user action**, because TalkBack activates with a synthesised click that may carry no pointer
+  event (R123-7; `route-focus.spec.ts` T14 uses `element.click()`).
+- **The trigger is recorded per history INDEX, not per key.** Home and Finance replace their own entry to write the tab
+  before pushing Settings, the picker or the Academy, and a replace changes the key (Phase A revision 1's defect).
+- **Memory only.** A reload forgets the recorded triggers; Back then focuses the heading.
+- **R123-4's second half ("focus already inside `<main>`") is not built.** No screen places focus on mount after a path
+  change (every `.focus()` in `src/` was read), so it would be code no test can reach.
+- **No route announcer and no `document.title` per route** (R123-1; R123-9 recorded for the UI round).
+
+### The page heading on every route (R123-2)
+
+**`route-focus.spec.ts` T15 asserts it over all 38 `ROUTES` and the 9 non-default tab states of the harness's `WALK`:
+exactly one `<h1>` in `<main>`, `tabindex="-1"`, with text.** A new screen or tab must render one, or T15 fails.
+
+| screen | heading |
+|---|---|
+| 11 `HeaderDefault` screens (Settings, Academy, the picker, Select Token, the two amount screens, New Transfer, the four drill-downs) | `titleAs="h1"` |
+| the onboarding country-picker view | `titleAs="h1"` (it had no heading) |
+| the onboarding steps | their own `<h1>`s (the step header is the progress stepper, which ignores `titleAs`) |
+| `/finance` | `HeaderBg headingTarget="title"` ("Finance") |
+| `/` | `HeaderBg headingTarget="greeting"` — "Hi, Margaret 👋" |
+| `/more` | `ComingSoon headingLevel="h1"` (new prop; `'h2'`, the default, inside Home's tabs) |
+| the success page | its existing `<h1>` gains `tabIndex={-1}` |
+
+**THE HOME EMOJI IS READ AS PART OF THE HEADING.** `HeaderBg`'s `greeting` is typed `string` at v2.20.0
+(`HeaderBg.tsx:16`), so it cannot carry `<span aria-hidden="true">👋</span>`. Left as it is, and not patched from the
+app; proposed as **G111** for the DS round (register `2bi`). The live check reads the heading's accessible name as
+`heading "Hi, Margaret 👋" [level=1]`.
+
+**No ring on any page heading.** The DS declares it on its two classes; `AppShell.css` adds
+`.mvp-shell__main h1[tabindex='-1']:focus { outline: none }` for the screens' own headings (`/more`, the success page);
+onboarding has its own rule. After a keyboard push Chromium matches `:focus-visible` on the heading (Phase A §4); T2
+asserts the computed `outline-style` is `none`.
+
+### The steps on one route (R123-5, R123-12)
+
+- **New recipient** (`/transfer/new`): on a STEP change, forward or Back, scroll to the top and focus the page heading
+  ("New Transfer"; the step is its subtitle). Only after a user action (`hasUserActed()`, exported by `routeFocus.ts`),
+  so a reload that sends a draftless step back to the first moves nothing. A picker view keeps the step, so it is not
+  one.
+- **Keyed on the step VALUE, not a first-run flag** — StrictMode runs a mount effect twice and a flag reads the second
+  run as a step change. **Onboarding had exactly that defect** (Gate 120's K2: on the dev server a first load focused the
+  step heading, so the guard's redirect to `/welcome` looked like a focus move and T6 failed). Its effect is keyed the
+  same way now: **R123-12 (proposed)**. Production never had it (no double effect).
+
+### Back from a drill-down (R123-6b, R123-6c) — `financeTabs.ts`
+
+- **`pushFromFinanceTab(navigate, location, tab, to)`**: the Plans tab (a goal card, a commitment row) and the Budget tab
+  (Details) write the tab into their own entry by `replace` — merged over the entry's state, so the Steward visit number
+  stays — then push. Before, Back from a Plans or Budget drill-down landed on Overview (Phase A §6.3).
+- **`backToFinanceTab(navigate, tab)`**: the four drill-down header Backs (`HoldingDetailScreen`, `BudgetDetailScreen`,
+  `GoalDetailScreen`, `CommitmentDetailScreen`) go back (`navigate(-1)`) when `history.state.idx > 0`; a drill-down that
+  is the app's first entry replaces itself with `/finance` on its tab. They used to PUSH a new `/finance` entry, growing
+  history on every round trip, which also left nothing for Back to return focus to.
+- **A drill-down reached from the Steward** (a holding or a goal) now goes back to the screen the sheet was opened over,
+  which is what its history says, rather than to a fresh Finance Overview.
+- Overview pushes a holding without writing a tab: Overview is the default.
+
+### Not built (R123-8, R123-9)
+
+- **The Steward's Tab-after-tap** (`FLOW-3-COMPLETION.md:470-472`): for the Steward's next touch, in the UI round.
+- **`document.title` per route** (`index.html:56` is a static "Monarch MVP"; WCAG 2.4.2): the UI round.
+- **The success hero's `role="status"` stays**; the TalkBack walk decides whether it is spoken twice.
+
+### Tests and baselines
+
+`e2e/route-focus.spec.ts`, **81 tests, no baseline**: T1 ×8 (a tap that pushes focuses the heading and keeps it over 400
+ms, R92-24); T2 ×2 (keyboard, no outline, `/more`); T3 ×6 (Back restores the avatar, the card's Send, a recipient row, a
+crypto contact, an Academy tile; Forward focuses the heading); T4 (a trigger in the shell); T5–T7 (first load, reload,
+deep link, the guard, an unknown id: `<body>`); T8 (a dialog wins, and no page heading takes focus on the way), T12 (the success page); T9 ×2 (a Steward destination:
+another path, the same path -> the FAB); T10 (a tab switch that REPLACES its entry moves nothing); T11 (scroll); T13 ×2
+(new-recipient steps; a reload moves nothing); T14 (a bare click); T15 ×47 (one heading per route and per non-default tab state, one test and one page each); T16 ×5 (the drill-downs,
+reading `history.state.idx`, R103-17).
+
+**No existing test was edited.** Every walk state starts on a first load, where the hook does nothing, and the walk presses
+no key, so no baseline can show it: **0 of 680 moved**, as predicted. Phase A2, census, two full runs. **Run 1: 2205 passed / 3 failed** — the two census-only git arms and T15 in its first form, a test defect (one page loading all 38 routes ran Chromium out of resources at the 34th); T15 is now one test and one page per route. **Run 2, the final tree: 2243 passed / 2 failed** (the two git arms, which pass in the repo), 6256 s, 0 `writing actual`, 680 PNGs, digest unchanged. A mutation smoke test (`mutate.mjs`): a syntax-error control refused; dropping the user-action guard, disabling the restore and removing the scroll each fail their named test (T7, T3, T11). The full set and the three clean runs are Phase B’s.
+
+**PHASE B FOUND FOUR TEST HOLES, AND THEY WERE FIXED IN THE SPEC BEFORE THE COMMIT** (11 Dec; test-only, no app file
+changed; `D:\Claude\_handoffs\gate123-phaseB\REPORT.md` and `FIX.md`):
+
+1. **T16 "a Plans commitment" pressed Back on the URL, not on the screen.** React Router commits a navigation in a
+   transition, so the URL changes first; a Back sent before the commit lands on a Finance screen that never unmounted.
+   It flaked 5 in 15 and proved neither the tab write nor the restore (the tab-write mutation passed it). It now waits
+   for the "Golf Lesson" heading: 20 of 20. **A navigation test waits for the new screen, never only the URL.**
+2. **T8 read only the end state.** Without the dialog rule the "Finance" heading took focus for ~5 ms before the sheet
+   took it back. It now counts every focus a page heading receives from the tap on, and requires 0.
+3. **T3 Forward used no control on Settings**, so a Forward treated as a Back could not be told from a correct one. It
+   now focuses the System theme tile before Back.
+4. **T15 loaded default tabs only**, so `ComingSoon` defaulting to `h1` (two headings on Home's Cards and Stocks) passed.
+   It now also runs over the 9 non-default tab states (+9 tests).
+
+Mutation set on the fixed spec: a syntax-error control refused; **25 of 25 proved**; two equivalent by probe (scroll to
+the top on a POP, and the heading focus without `preventScroll`: the browser's own scroll restoration lands after the
+effect, so both read the same offset on every probed path).
+
+### Standards this gate sets
+
+1. **Every route renders exactly one `<h1 tabIndex={-1}>` in `<main>`** — the DS opt-in, or the screen's own; T15 pins it.
+2. **A screen never moves focus on mount.** The shell does it after a route change; a screen that must (a step on one
+   route) keys its effect on the value that changed and asks `hasUserActed()`.
+3. **A tab that pushes a route writes its tab first** (`pushFromFinanceTab`; Home's and Finance's `openSettings` already do).
+4. **A header Back goes back** when there is an entry to go back to; only a first entry replaces itself.
+
+**Next free: section `2bj`, gap `G111` (proposed in `2bi`, not opened), Teku decision `91`.**

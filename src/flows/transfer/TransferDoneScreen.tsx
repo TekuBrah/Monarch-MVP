@@ -94,7 +94,10 @@ function DoneLayout(props: { amount: string; to: string; rows: [string, string][
           <IconObject color="green" shape="circle" size="xxl">
             <Icon name="check" size="l" />
           </IconObject>
-          <h1 className="mvp-transfer-done__title type-header-h6">Transfer successful</h1>
+          {/* Gate 123 (R123-2): the page heading, focused by script only on arrival. */}
+          <h1 className="mvp-transfer-done__title type-header-h6" tabIndex={-1}>
+            Transfer successful
+          </h1>
           <p className="mvp-transfer-done__amount type-header-h4">{props.amount}</p>
           <p className="mvp-transfer-done__to type-body-m">to {props.to}</p>
         </div>

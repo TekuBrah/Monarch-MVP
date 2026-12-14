@@ -34,20 +34,34 @@ export interface ComingSoonProps {
   description?: string
   /** DS icon for the badge. Defaults to the app's generic "more" glyph. */
   icon?: IconName
+  /**
+   * Gate 123 (R123-2). `'h1'` when this IS the route (`/more`): the title becomes
+   * the page heading, `<h1 tabIndex={-1}>`, which the shell focuses after a route
+   * change. `'h2'`, the default, inside a screen's tab (Home's Cards and Stocks),
+   * where the screen's own header carries the page heading.
+   */
+  headingLevel?: 'h1' | 'h2'
 }
 
 export function ComingSoon({
   title,
   description,
   icon = 'icon_more',
+  headingLevel = 'h2',
 }: ComingSoonProps) {
+  const Heading = headingLevel
   return (
     <div className="mvp-coming-soon">
       <IconObject color="slate" shape="circle" size="xxl">
         <Icon name={icon} size="l" />
       </IconObject>
 
-      <h2 className="type-header-h5 mvp-coming-soon__title">{title}</h2>
+      <Heading
+        className="type-header-h5 mvp-coming-soon__title"
+        tabIndex={headingLevel === 'h1' ? -1 : undefined}
+      >
+        {title}
+      </Heading>
 
       <Label label="Coming soon" size="s" />
 

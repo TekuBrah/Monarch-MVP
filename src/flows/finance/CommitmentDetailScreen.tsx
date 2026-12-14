@@ -23,7 +23,7 @@ import { formatMyr } from '../../data/format'
 import type { Commitment, CommitmentOffer } from '../../data/types'
 import { InsightEducationModal } from './components/InsightEducationModal'
 import { SmartInsightModal } from './components/SmartInsightModal'
-import { FINANCE_TAB_STATE_KEY } from './financeTabs'
+import { FINANCE_TAB_STATE_KEY, backToFinanceTab } from './financeTabs'
 import './finance.css'
 
 /**
@@ -80,7 +80,8 @@ export function CommitmentDetailScreen() {
   const commitment = commitments.find((c) => c.id === commitmentId)
 
   const backToPlansTab = useCallback(
-    () => navigate('/finance', { state: { [FINANCE_TAB_STATE_KEY]: 'plans' } }),
+    // Gate 123 (R123-6b): back, not a new /finance entry — see `financeTabs.ts`.
+    () => backToFinanceTab(navigate, 'plans'),
     [navigate],
   )
 
@@ -124,7 +125,7 @@ export function CommitmentDetailScreen() {
           true with the literal "Subtitle" - the omitted-prop trap this repo has
           now hit six times. Figma draws no action on the right of this header,
           so `actionLabel` is omitted rather than blanked. */}
-      <HeaderDefault title={commitment.name} hasSubtitle={false} onBack={backToPlansTab} />
+      <HeaderDefault title={commitment.name} titleAs="h1" hasSubtitle={false} onBack={backToPlansTab} />
 
       <div className="mvp-commitment-detail__body">
         {/*

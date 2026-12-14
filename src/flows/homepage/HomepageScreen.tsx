@@ -120,6 +120,7 @@ export function HomepageScreen() {
           <img className="mvp-home__header-bg" src={mediaUrl('banner')} alt="" />
         }
         greeting={`Hi, ${PROFILE.firstName} 👋`}
+        headingTarget="greeting"
         avatarName={PROFILE.firstName}
         avatarSrc={mediaUrl(PROFILE.photoSlot)}
         statusBarTime="9:41"

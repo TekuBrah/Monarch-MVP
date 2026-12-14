@@ -103,7 +103,7 @@ export function AcademyScreen() {
   return (
     <div className="mvp-academy">
       <StatusBar mode="Light" time="9:41" />
-      <HeaderDefault title="Monarch Academy" hasSubtitle={false} onBack={back} />
+      <HeaderDefault title="Monarch Academy" titleAs="h1" hasSubtitle={false} onBack={back} />
 
       <div className="mvp-academy__tabs">
         <Tabs tabs={TABS} selectedId={selected} onChange={setSelected} ariaLabel="Academy sections" />

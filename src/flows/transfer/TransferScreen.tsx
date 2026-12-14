@@ -56,6 +56,7 @@ export function TransferScreen() {
       <StatusBar mode="Light" time="9:41" />
       <HeaderDefault
         title={selected === 'crypto' ? 'Send Crypto' : 'Send'}
+        titleAs="h1"
         hasSubtitle={false}
         onBack={back}
       />

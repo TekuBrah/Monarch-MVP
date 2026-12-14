@@ -232,7 +232,7 @@ export function SendScreen() {
   return (
     <div className="mvp-send">
       <StatusBar mode="Light" time="9:41" />
-      <HeaderDefault title="Send money" hasSubtitle={false} onBack={toPicker} />
+      <HeaderDefault title="Send money" titleAs="h1" hasSubtitle={false} onBack={toPicker} />
 
       <div ref={validation.formRef} className="mvp-send__body mvp-column" onBlur={validation.onBlur}>
         <div className="mvp-send__parties">

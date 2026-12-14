@@ -83,6 +83,7 @@ export default function App() {
           path="more"
           element={
             <ComingSoon
+              headingLevel="h1"
               title="More"
               description="Profile, receipts, settings and everything else."
               icon="icon_more"

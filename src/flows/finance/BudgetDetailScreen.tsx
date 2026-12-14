@@ -28,7 +28,7 @@ import { formatMyr, formatPercent, formatSignedMyr, formatTimestamp } from '../.
 import { TODAY } from '../../data/today'
 import type { Amount, TransactionCategoryId } from '../../data/types'
 import { BudgetDeleteConfirm, BudgetFormModal } from './components/BudgetFormModal'
-import { BUDGET_DELETED_STATE_KEY, FINANCE_TAB_STATE_KEY } from './financeTabs'
+import { BUDGET_DELETED_STATE_KEY, FINANCE_TAB_STATE_KEY, backToFinanceTab } from './financeTabs'
 import './finance.css'
 
 /**
@@ -104,8 +104,8 @@ export function BudgetDetailScreen() {
     legend[0] && legend[0].rows.length > 0 ? new Set([legend[0].category]) : new Set(),
   )
 
-  const backToBudgetTab = () =>
-    navigate('/finance', { state: { [FINANCE_TAB_STATE_KEY]: 'budget' } })
+  // Gate 123 (R123-6b): back, not a new /finance entry — see `financeTabs.ts`.
+  const backToBudgetTab = () => backToFinanceTab(navigate, 'budget')
 
   const [isEditing, setIsEditing] = useState(false)
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false)
@@ -183,6 +183,7 @@ export function BudgetDetailScreen() {
           true with the literal "Subtitle" (the Gate 48 omitted-prop trap). */}
       <HeaderDefault
         title={budget.name}
+        titleAs="h1"
         hasSubtitle={false}
         actionLabel="Edit"
         onAction={() => setIsEditing(true)}

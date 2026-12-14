@@ -11,7 +11,7 @@ import { commitmentCadenceLabel, commitmentDueLabel, goalPercent } from '../../d
 import { formatMyr } from '../../data/format'
 import { TODAY } from '../../data/today'
 import { GoalFormModal } from './components/GoalFormModal'
-import { FINANCE_TAB_STATE_KEY, goalDeletedNotice } from './financeTabs'
+import { FINANCE_TAB_STATE_KEY, goalDeletedNotice, pushFromFinanceTab } from './financeTabs'
 import type { GoalSettings } from './goalDraft'
 
 /**
@@ -192,7 +192,9 @@ export function PlansTab() {
                     so the UA button `font` shorthand is fully overridden. Same
                     mechanism Gate 49 measured for `ListItem`.
                   */
-                  onClick={() => navigate(`/finance/plans/goals/${goal.id}`)}
+                  onClick={() =>
+                    pushFromFinanceTab(navigate, location, 'plans', `/finance/plans/goals/${goal.id}`)
+                  }
                 />
               </li>
             ))}
@@ -238,7 +240,12 @@ export function PlansTab() {
                   button `font` shorthand is fully overridden.
                 */
                 onClick={() =>
-                  navigate(`/finance/plans/commitments/${commitment.id}`)
+                  pushFromFinanceTab(
+                    navigate,
+                    location,
+                    'plans',
+                    `/finance/plans/commitments/${commitment.id}`,
+                  )
                 }
               />
             </li>

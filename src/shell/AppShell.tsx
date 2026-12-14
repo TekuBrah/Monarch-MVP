@@ -18,6 +18,7 @@ import {
   withStewardOpen,
 } from '../steward/stewardHistory'
 import { useStatusBarColor } from './useStatusBarColor'
+import { useRouteFocus } from './routeFocus'
 import { useOnboarded } from '../onboarding/onboardingFlag'
 import { WELCOME_PATH, stepOf } from '../onboarding/onboardingSteps'
 import './AppShell.css'
@@ -48,6 +49,11 @@ export function AppShell() {
   // puts at y=0 is the only continuity available. Inert in a browser tab, by
   // construction — see useStatusBarColor for the full ruling.
   useStatusBarColor(statusBar, theme)
+
+  // Gate 123 (Decision 63): after a user-initiated route change, focus the new
+  // screen's heading, or on Back the control that left it. Called before the
+  // guard's early return so the hook order never changes between renders.
+  useRouteFocus()
 
   const items = NAV_ITEMS.map(({ path, ...item }) => ({
     ...item,

@@ -172,6 +172,16 @@
   FAB, and the welcome has none (`chrome.ts`). `:has()` asks what the main
   holds rather than listing routes (the Gate 44 standalone precedent).
 */
+/*
+  Gate 123 (R123-2): the page heading is focused by script on a route change and
+  is never in the Tab order, so it draws no ring — the DS header titles declare
+  the same (v2.20.0); this covers the screens' own headings (the success page,
+  `/more`). Onboarding's headings carry their own rule.
+*/
+.mvp-shell__main h1[tabindex='-1']:focus {
+  outline: none;
+}
+
 .mvp-shell__main:has(> .mvp-onboarding) {
   display: flex;
   flex-direction: column;

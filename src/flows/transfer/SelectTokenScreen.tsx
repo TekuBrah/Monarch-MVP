@@ -124,7 +124,7 @@ export function SelectTokenScreen() {
   return (
     <div className="mvp-token">
       <StatusBar mode="Light" time="9:41" />
-      <HeaderDefault title="Select Token" subtitle="Enter Transfer Details" hasSubtitle onBack={back} />
+      <HeaderDefault title="Select Token" titleAs="h1" subtitle="Enter Transfer Details" hasSubtitle onBack={back} />
 
       <div ref={validation.formRef} onBlur={validation.onBlur} className="mvp-token__body">
         <div

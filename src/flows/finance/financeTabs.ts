@@ -1,3 +1,5 @@
+import type { Location, NavigateFunction } from 'react-router-dom'
+
 /**
  * ─────────────────────────────────────────────────────────────────────────────
  * THE FINANCE TAB HANDOFF — Gate 69.
@@ -15,6 +17,46 @@
  * ─────────────────────────────────────────────────────────────────────────────
  */
 export const FINANCE_TAB_STATE_KEY = 'financeTab'
+
+/**
+ * ─────────────────────────────────────────────────────────────────────────────
+ * INTO A DRILL-DOWN AND BACK — Gate 123 (R123-6b, R123-6c).
+ *
+ * A tab that opens a drill-down WRITES ITSELF INTO ITS OWN HISTORY ENTRY FIRST
+ * (replace, merged over the entry's state so its other keys — the Steward visit
+ * number — stay), then pushes. Device Back or the header's Back then returns to
+ * that entry, and `FinanceScreen`'s initialiser reads the tab back: the Gate 87
+ * standard Settings and the Steward already follow. Before Gate 123 the Plans and
+ * Budget tabs pushed without writing it, so Back landed on Overview.
+ *
+ * THE HEADER'S BACK GOES BACK (R123-6b). It used to PUSH a new `/finance` entry,
+ * which grew history on every round trip and left nothing to return focus to.
+ * Now it is `navigate(-1)` whenever there is an entry to return to, and only a
+ * drill-down that is the app's FIRST entry (opened directly) replaces itself with
+ * Finance on its own tab — the Settings / Academy pattern. It reads React
+ * Router's history INDEX, not `location.key` (the Gate 116 lesson: a replace
+ * gives an entry a new key, and the first entry is still the first).
+ *
+ * Both take the router's own `navigate` and `location`, so this file stays free of
+ * React. The types are imported as types only.
+ * ─────────────────────────────────────────────────────────────────────────────
+ */
+export function pushFromFinanceTab(
+  navigate: NavigateFunction,
+  location: Location,
+  tab: string,
+  to: string,
+): void {
+  const state = typeof location.state === 'object' && location.state !== null ? location.state : {}
+  navigate(location.pathname, { replace: true, state: { ...state, [FINANCE_TAB_STATE_KEY]: tab } })
+  navigate(to)
+}
+
+export function backToFinanceTab(navigate: NavigateFunction, tab: string): void {
+  const index = (window.history.state as { idx?: unknown } | null)?.idx
+  if (typeof index === 'number' && index > 0) navigate(-1)
+  else navigate('/finance', { replace: true, state: { [FINANCE_TAB_STATE_KEY]: tab } })
+}
 
 /**
  * THE "BUDGET DELETED" NOTICE — Gate 71. Delete happens on the drilldown, which

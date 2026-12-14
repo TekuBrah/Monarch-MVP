@@ -14,7 +14,7 @@ import { formatMyr, formatSignedMyr } from '../../data/format'
 import { TODAY } from '../../data/today'
 import type { Amount } from '../../data/types'
 import { BudgetFormModal } from './components/BudgetFormModal'
-import { FINANCE_TAB_STATE_KEY, budgetDeletedNotice } from './financeTabs'
+import { FINANCE_TAB_STATE_KEY, budgetDeletedNotice, pushFromFinanceTab } from './financeTabs'
 
 /**
  * ─────────────────────────────────────────────────────────────────────────────
@@ -104,7 +104,9 @@ export function BudgetTab() {
               totalAmount={formatMyr(budget.limit)}
               availableAmount={availableLabel(available)}
               spentAmount={formatMyr(budgetSpent(budget, transactions))}
-              onDetailsClick={() => navigate(`/finance/budget/${budget.id}`)}
+              onDetailsClick={() =>
+                pushFromFinanceTab(navigate, location, 'budget', `/finance/budget/${budget.id}`)
+              }
               sizing="fill"
             />
           )

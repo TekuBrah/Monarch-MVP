@@ -99,6 +99,7 @@ export function FinanceScreen() {
           <img className="mvp-finance__header-bg" src={mediaUrl('banner')} alt="" />
         }
         title="Finance"
+        headingTarget="title"
         avatarName={PROFILE.firstName}
         avatarSrc={mediaUrl(PROFILE.photoSlot)}
         statusBarTime="9:41"
