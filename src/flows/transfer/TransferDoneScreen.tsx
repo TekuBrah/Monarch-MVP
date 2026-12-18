@@ -1,4 +1,4 @@
-import { Button, Divider, Icon, IconObject, StatusBar } from '@monarch/design-system'
+import { Button, Divider, Icon, IconObject } from '@monarch/design-system'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { useAccounts } from '../../accounts/AccountsProvider'
 import { CRYPTO_RECIPIENTS } from '../../data/cryptoRecipients'
@@ -88,7 +88,6 @@ function DoneLayout(props: { amount: string; to: string; rows: [string, string][
   const navigate = useNavigate()
   return (
     <div className="mvp-transfer-done">
-      <StatusBar mode="Light" time="9:41" />
       <div className="mvp-transfer-done__body mvp-column">
         <div className="mvp-transfer-done__hero" role="status">
           <IconObject color="green" shape="circle" size="xxl">

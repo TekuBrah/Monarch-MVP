@@ -1,6 +1,7 @@
 /*
-  Flow 12, the welcome (Gate 120). Geometry is Figma's, section `1266:14345`:
-  the status bar 44, the stepper header, the step body 12 below it, the intro
+  Flow 12, the welcome (Gate 120). Geometry is Figma's, section `1266:14345`,
+  less the status bar 44 Figma draws above every frame (the app draws none
+  since Gate 125, R125-1; the platform draws the real one): the stepper header, the step body 12 below it, the intro
   (title, body, the demo line) 32 above the content, and one full-width button
   pinned to the bottom with 32 above it — Figma's `Frame 464`. Every value is a
   token; the gradient and the sample-scan surfaces use raw `--brand-*` steps
@@ -139,8 +140,12 @@
    blue-500 (#046eff). White on solid blue-500 is 4.49, so the bottom stop
    passes only because the lowest text ends 32 above the foot of the screen.
    Theme-invariant, like every brand band in this app. The status strip's
-   colour follows the top stop (`useStatusBarColor.ts`). */
+   colour follows the top stop (`useStatusBarColor.ts`).
+   Gate 125 (R125-2): the gradient reaches y=0 under the platform's bar (its
+   route is `'brand'`, so the shell does not pad it); the content is padded by
+   exactly the platform's top inset, 0 in a tab and on Android. */
 .mvp-welcome {
+  padding-top: env(safe-area-inset-top, 0px);
   background: linear-gradient(180deg, var(--brand-blue-600) 0%, var(--brand-blue-500) 100%);
 }
 
@@ -218,8 +223,7 @@
   background: var(--brand-gray-900);
 }
 
-.mvp-onboarding--sample .mn-header-default,
-.mvp-onboarding--sample .mn-status-bar {
+.mvp-onboarding--sample .mn-header-default {
   background: var(--mapped-surface-page);
 }
 

@@ -1,4 +1,4 @@
-import { Button, HeaderDefault, Icon, ListItem, StatusBar, Tabs, Field } from '@monarch/design-system'
+import { Button, HeaderDefault, Icon, ListItem, Tabs, Field } from '@monarch/design-system'
 import type { TabItem } from '@monarch/design-system'
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -53,7 +53,6 @@ export function TransferScreen() {
 
   return (
     <div className="mvp-transfer">
-      <StatusBar mode="Light" time="9:41" />
       <HeaderDefault
         title={selected === 'crypto' ? 'Send Crypto' : 'Send'}
         titleAs="h1"

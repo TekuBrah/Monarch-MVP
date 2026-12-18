@@ -8,7 +8,6 @@ import {
   Logo,
   OptionList,
   Select,
-  StatusBar,
 } from '@monarch/design-system'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -160,7 +159,6 @@ export function OnboardingScreen() {
   if (step === 'welcome') {
     return (
       <div className="mvp-onboarding mvp-welcome">
-        <StatusBar mode="Dark" time="9:41" />
         <div className="mvp-welcome__brand">
           {/* Figma `logo_monarch_L`, 150 x 150: Teku's export, mark and wordmark.
               Inline so its `currentColor` takes the container's token (the DS
@@ -190,7 +188,6 @@ export function OnboardingScreen() {
   if (view === 'country-picker') {
     return (
       <div className="mvp-onboarding">
-        <StatusBar mode="Light" time="9:41" />
         <HeaderDefault
           title={COPY.country.pickerTitle}
           titleAs="h1"
@@ -213,7 +210,6 @@ export function OnboardingScreen() {
 
   const header = (
     <>
-      <StatusBar mode="Light" time="9:41" />
       {/* `hasSubtitle={false}` IS LOAD-BEARING: the DS defaults it to true with
           the literal "Subtitle" (the omitted-prop trap). */}
       <HeaderDefault

@@ -41,6 +41,9 @@ export function AppShell() {
   const needsWelcome = !onboarded && pathname !== WELCOME_PATH
 
   // The welcome's first screen puts brand blue at y=0; its steps, the page.
+  // Gate 125 (R125-2): the same axis decides who reserves the platform's top
+  // inset. On `'page'` the shell pads it (`AppShell.css`); `'artwork'` and
+  // `'brand'` surfaces reach y=0 and pad their own content.
   const statusBar =
     pathname === WELCOME_PATH && stepOf(location.state) === 'welcome' ? 'brand' : chrome.statusBar
 
@@ -111,7 +114,7 @@ export function AppShell() {
 
   return (
     <div className="mvp-shell">
-      <main className="mvp-shell__main">
+      <main className={statusBar === 'page' ? 'mvp-shell__main' : 'mvp-shell__main mvp-shell__main--surface-to-top'}>
         {/* Gate 93 (R93-7): the unsent send survives the To chevron's trip back
             to the picker, and is cleared when the path leaves /transfer*. */}
         <TransferDraftProvider>

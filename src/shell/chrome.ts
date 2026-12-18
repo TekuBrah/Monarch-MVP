@@ -62,7 +62,11 @@ export interface ChromeConfig {
   nav: NavState
   /** The persistent Steward AI FAB. Independent of `nav` — see F10 A9. */
   fab: boolean
-  /** What abuts the platform status strip. Independent of both — see above. */
+  /**
+   * What abuts the platform status strip. Independent of both — see above.
+   * Gate 125 (R125-2): it also decides who reserves the platform's top inset —
+   * the shell on `'page'`, the surface itself on `'artwork'` and `'brand'`.
+   */
   statusBar: StatusBarSurface
 }
 

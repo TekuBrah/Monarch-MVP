@@ -7,7 +7,6 @@ import {
   Logo,
   SelectTransfer,
   SelectWalletAccount,
-  StatusBar,
   TransferAmount,
 } from '@monarch/design-system'
 import { Fragment, useState } from 'react'
@@ -188,7 +187,6 @@ export function CryptoSendScreen() {
 
   return (
     <div className="mvp-crypto-send">
-      <StatusBar mode="Light" time="9:41" />
       <HeaderDefault title="Send" titleAccent={holding.name} titleAs="h1" hasSubtitle={false} onBack={back} />
 
       <div ref={validation.formRef} className="mvp-crypto-send__body mvp-column" onBlur={validation.onBlur}>

@@ -6,7 +6,6 @@ import {
   Icon,
   IconObject,
   ListItem,
-  StatusBar,
   ToastMobile,
 } from '@monarch/design-system'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -62,12 +61,6 @@ export function HoldingDetailScreen() {
 
   return (
     <div className="mvp-finance-detail">
-      {/*
-        `HeaderBg` carries its own status bar; `HeaderDefault` does not, so this
-        screen supplies one. That asymmetry is the DS's, and matching it is what
-        keeps the two screens the same height at the top.
-      */}
-      <StatusBar mode="Light" time="9:41" />
       <HeaderDefault
         title={holding.name}
         titleAs="h1"

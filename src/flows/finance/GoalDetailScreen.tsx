@@ -4,7 +4,6 @@ import {
   Icon,
   Label,
   ProgressBar,
-  StatusBar,
   Tag,
   Toggle,
 } from '@monarch/design-system'
@@ -336,7 +335,6 @@ export function GoalDetailScreen() {
 
   return (
     <div className="mvp-goal-detail">
-      <StatusBar mode="Light" time="9:41" />
       {/* `hasSubtitle={false}` IS LOAD-BEARING: `HeaderDefault` defaults it to
           true with the literal "Subtitle" (the Gate 48 omitted-prop trap).
           Figma draws no action on the right of this header - its right slot is

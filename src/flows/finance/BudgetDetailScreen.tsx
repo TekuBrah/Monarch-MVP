@@ -7,7 +7,6 @@ import {
   IconObject,
   ListItem,
   ProgressRing,
-  StatusBar,
 } from '@monarch/design-system'
 import type { DonutSegment, IconName } from '@monarch/design-system'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
@@ -178,7 +177,6 @@ export function BudgetDetailScreen() {
 
   return (
     <div className="mvp-budget-detail">
-      <StatusBar mode="Light" time="9:41" />
       {/* `hasSubtitle={false}` IS LOAD-BEARING: `HeaderDefault` defaults it to
           true with the literal "Subtitle" (the Gate 48 omitted-prop trap). */}
       <HeaderDefault

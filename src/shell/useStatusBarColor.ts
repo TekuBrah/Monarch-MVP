@@ -29,9 +29,11 @@ import type { Theme } from '../theme/ThemeProvider'
  * bars black regardless of the manifest. The design wants a status bar; it
  * wants it not to be duplicated.
  *
- * SO THE INSET IS 0 ON ANDROID, AND TWO THINGS FOLLOW. The status-bar spacer in
- * `src/index.css` floors at its natural height instead of collapsing (that is
- * the other half of this gate), and `.mn-header-bg::before` — the
+ * SO THE INSET IS 0 ON ANDROID, AND TWO THINGS FOLLOW. Gate 44-B's second one —
+ * a status-bar spacer in `src/index.css` floored at its natural height — was
+ * SUPERSEDED at Gate 125 (R125-6): the app draws no status bar and reserves
+ * exactly the inset, so on Android the header starts at y=0 under Chrome's own
+ * strip. The first still holds: `.mn-header-bg::before` — the
  * `surface/Overlay/default` scrim Figma paints over the status row — is INERT
  * here, because it is sized to the inset and the inset is zero. It is kept, not
  * deleted: it is correct and live wherever the region IS granted, which is
@@ -88,8 +90,20 @@ import type { Theme } from '../theme/ThemeProvider'
  * width — they share one artwork through one `HeaderBg` slot — which is why
  * this is one constant and not two.
  *
+ * RE-SAMPLED AT GATE 125 (R125-7), SAME METHOD, because the header changed
+ * under the photograph: with no drawn status row `HeaderBg` is 68 tall where
+ * it was 112, and `object-fit: cover` re-crops the artwork, so a different
+ * row of the photograph now meets the strip. On the 68 px header:
+ *
+ *     375  rgb(28, 35, 78)  #1c234e   (row spans rgb(20,10,16) .. rgb(142,142,168))
+ *     430  rgb(29, 37, 81)  #1d2551
+ *
+ * `/` and `/finance` again identical at each width. 375 wins as before, so the
+ * constant moved #1a2351 -> #1c234e (2, 0 and 3 per channel). White on it is
+ * 15.00:1.
+ *
  * IT IS A LITERAL AND NO TOKEN CAN BACK IT. It is a pixel out of a photograph,
- * not a palette value: nothing in the DS ramp is `#1a2351` and nothing should
+ * not a palette value: nothing in the DS ramp is `#1c234e` (or the old `#1a2351`) and nothing should
  * be. `scripts/check-tokens.mjs` DOES scan this file — `SCAN_DIRS = ['src']`
  * and `.ts` is in `EXTS` — so it is flagged and carries a same-line
  * `token-exempt` marker, which is the honest outcome. It is the THIRD exemption
@@ -99,9 +113,9 @@ import type { Theme } from '../theme/ThemeProvider'
  * row this averages is not flat — it spans rgb(0,8,20) to rgb(159,148,177) —
  * so a flat strip matches it on average and visibly diverges wherever the
  * photograph is bright. White system glyphs are safe on it either way: contrast
- * against the mean is 14.97:1.
+ * against the mean was 14.97:1 at Gate 44-B and is 15.00:1 at Gate 125.
  */
-const STATUS_BAR_ARTWORK = '#1a2351' /* token-exempt: sampled from the header photograph's top row, not a palette value — see above */
+const STATUS_BAR_ARTWORK = '#1c234e' /* token-exempt: sampled from the header photograph's top row, not a palette value — see above */
 
 /**
  * `--mapped-surface-page` as the document currently resolves it.

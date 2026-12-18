@@ -1,4 +1,4 @@
-import { Button, FieldMessage, HeaderDefault, Logo, MenuItem, StatusBar } from '@monarch/design-system'
+import { Button, FieldMessage, HeaderDefault, Logo, MenuItem } from '@monarch/design-system'
 import { useState, type FocusEvent, type KeyboardEvent } from 'react'
 import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { useAccounts } from '../../accounts/AccountsProvider'
@@ -123,7 +123,6 @@ export function SelectTokenScreen() {
 
   return (
     <div className="mvp-token">
-      <StatusBar mode="Light" time="9:41" />
       <HeaderDefault title="Select Token" titleAs="h1" subtitle="Enter Transfer Details" hasSubtitle onBack={back} />
 
       <div ref={validation.formRef} onBlur={validation.onBlur} className="mvp-token__body">

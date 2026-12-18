@@ -49,6 +49,29 @@
 }
 
 /*
+  THE TOP RESERVE IS EXACTLY WHAT THE PLATFORM REPORTS (Gate 125, R125-2 and
+  the standard R125-6: a screen never draws OS chrome; the platform draws it,
+  and the app reserves exactly what the platform reports).
+
+  `env(safe-area-inset-top)` is 0 in a browser tab, 0 for an installed app on
+  Android (Chrome draws its own strip and gives the app only the viewport
+  below it) and 0 for an installed iPhone app under the shipped
+  `apple-mobile-web-app-status-bar-style: default`. It is non-zero only where
+  the platform lets the viewport run under its bar (`black-translucent`, a
+  native wrapper), and then the header starts exactly below the bar. No floor,
+  no fixed height: there is no drawn bar to keep the proportions of.
+
+  KEYED ON `ChromeConfig.statusBar`, never inferred from what the screen
+  renders. A `'page'` route is padded here. An `'artwork'` route (`/`,
+  `/finance`: `HeaderBg statusBar="system"`) and the welcome's `'brand'` first
+  screen put their own surface at y=0 and pad their own content, so the
+  surface runs up under the bar; `AppShell.tsx` adds the modifier for them.
+*/
+.mvp-shell__main:not(.mvp-shell__main--surface-to-top) {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/*
   THE NAV IS A COLUMN SITE, and it takes the gutter through `.mvp-column` in
   AppShell.tsx rather than a padding pair here — the class IS that pair, on
   this same box, so the mechanism matches exactly (Gate 12's adoption bar).

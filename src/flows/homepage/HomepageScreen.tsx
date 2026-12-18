@@ -96,8 +96,11 @@ export function HomepageScreen() {
   return (
     <div className="mvp-home">
       {/*
-        `HeaderBg` renders the status bar, avatar, greeting and notification
-        bell itself. Its `background` is a deliberate slot — Figma fills it with
+        `HeaderBg` renders the avatar, greeting and notification bell itself.
+        `statusBar="system"` (DS v2.21.0, Gate 125 R125-1): it draws no status
+        row; the platform draws the real one, and the header pads its content by
+        the platform's top inset plus 8px, so it is 68 tall at inset 0 and the
+        photograph still reaches the top edge. Its `background` is a deliberate slot — Figma fills it with
         a photograph (`img/bg01`).
 
         Both image slots now resolve through `src/config/media.ts`, never a
@@ -123,7 +126,7 @@ export function HomepageScreen() {
         headingTarget="greeting"
         avatarName={PROFILE.firstName}
         avatarSrc={mediaUrl(PROFILE.photoSlot)}
-        statusBarTime="9:41"
+        statusBar="system"
         hasNotification
         onAvatarClick={openSettings}
         avatarAriaLabel="Settings"

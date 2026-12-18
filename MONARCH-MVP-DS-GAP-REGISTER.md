@@ -6423,6 +6423,7 @@ them (27 tests; the suite is 2173 in 58 files). See `CLAUDE.md`, Gate 120. No ba
   which records 4.61 on its own surface). The colour comes from Teku's Figma.
 - **G110 — OPEN, UI round.** The drawn status-bar time "9:41" is very faint in dark on Settings and the onboarding
   steps (seen in captures, not measured; pre-existing on Settings).
+  - **CLOSED at Gate 125 (17 Dec 2026):** no drawn 9:41 remains anywhere (R125-1). See `2bj`.
 - Recorded, no number: "Step X of 6" is the progress bar's name and is not announced by itself (the heading focus
   announces each step); the step heading is focused on first load only on the dev server, under StrictMode (K2).
 - **Hygiene round, priority:** `npm audit` reports 5 (4 high, 1 moderate); six `react-router` advisories published
@@ -6554,3 +6555,66 @@ it proposes one (G111). The tally does not move.**
   prototype census by junction.
 
 **Next free: section `2bj`, gap `G111` (proposed above, not opened), Teku decision `91`.**
+
+## 2bj. Status at MVP Gate 125 (2026-12-17) — no fake status bar (R125-1 … R125-7); the DS v2.21.0 re-pin
+
+**Gate 125 removes the drawn device status bar from every screen** and re-pins the DS to `v2.21.0`
+(`dee225bf3d8f5aed941209a0380274ae0431681a`), whose `HeaderBg statusBar="system"` drops `HeaderBg`'s own status row (DS
+Gate 126, which existed for this gate). State at `mvp-gate123` (`1c62a7dc50bf4b11304e08e837f351fdffc45b7b`): 2254 tests
+in 59 files, 680 baselines (digest `d0edb53860dc7501b77b55147712d2ad34c77fcad38ee42cf001fc498b2ebc74`), schema v6, DS
+`v2.20.0`, 107 tags. After: 2379 tests in 60 files (2378 at Phase A2; Phase B's F1 fix adds `status-bar.spec.ts` B5), 680 baselines (676 changed, 0 added, 0 deleted), schema v6, DS
+`v2.21.0`. **This gate closes one gap (G110) and opens none. The tally moves by one closure.**
+
+### The rulings (the review thread, 16 Dec 2026, under Teku's delegation; overturnable)
+
+| | ruling | as built |
+|---|---|---|
+| R125-1 | No fake status bar anywhere in the app; the DS `StatusBar` stays for the showcase | 15 in-flow renders deleted (13 files); Home and Finance pass `HeaderBg statusBar="system"` |
+| R125-2 | The top reserve is exactly `env(safe-area-inset-top)`, applied by the shell, keyed on `ChromeConfig.statusBar`; `'artwork'` and `'brand'` surfaces pad themselves | `AppShell.css` / `AppShell.tsx` (`--surface-to-top`); `HeaderBg` (DS); `.mvp-welcome` |
+| R125-3 | `HeaderBg` 68 tall at inset 0, row at inset + 8 | DS v2.21.0 |
+| R125-4 | The DS change first | DS Gate 126 |
+| R125-5 | Keep `apple-mobile-web-app-status-bar-style` = `default` | unchanged |
+| R125-6 | **The standard: a screen never draws OS chrome**; the platform draws it, the app reserves exactly what it reports. Supersedes Gate 44-B's "keep the tab's proportions" | recorded in `CLAUDE.md` (Gate 125) and `src/index.css`; the Gate 44 / 44-B sections marked |
+| R125-7 | G110 closes; re-sample the artwork strip colour at 375 | `#1a2351` -> `#1c234e` (rgb(28, 35, 78); 430: `#1d2551`); white 15.00:1 |
+
+### Closed
+
+- **G110 — CLOSED at Gate 125 (UI round's item, closed by construction).** "The drawn status-bar time 9:41 is very faint
+  in dark on Settings and the onboarding steps": no drawn 9:41 remains anywhere (R125-1), so there is nothing to be
+  faint. `status-bar.spec.ts` B1 fails if a `.mn-status-bar` reappears on any route, in any of three contexts.
+
+### History made true by this gate
+
+- **The G18 entry's note "ONE MVP RULE'S FLOOR MOVED"** (DS Gate 46: Gate 44-B's floor went 40 -> 44) is history: the rule
+  is gone, there is no floor, and the reserve is the inset.
+- **Gate 44-B's 40 px floor** (`min-height: env(safe-area-inset-top)` on the hidden bar) is gone with the bar.
+
+### Proposed
+
+- **R125-8 (proposed): two `e2e/harness.ts` comments that describe the fake bar are left for the hygiene round** —
+  `gotoRoute`'s note that the pinned 09:41 agrees with the `StatusBar` time, and the pointer park's mention of
+  `.mn-status-bar` on Home and Finance. Both are comments; the code they sit beside is unaffected. **Phase B's N4 joins
+  them:** `useStatusBarColor.ts`'s "SEAM IS SOFTENED" paragraph still quotes Gate 44-B's row span "rgb(0,8,20) to
+  rgb(159,148,177)" beside the Gate 125 figures. History, left for the same round.
+
+### Found, and recorded
+
+- **`npm audit` reports 6 (2 moderate, 4 high)** after `npm ci` on the re-pinned lockfile, against Gate 120's 5. Hygiene
+  round, with the `react-router` patch. **N1 (Phase B, 18 Dec) corrects the split:** 6 = **2 moderate, 3 high, 1 critical**
+  (`vite` is the critical one); the total stands.
+- **Line endings are counted by bytes.** Phase A2's first append to the CRLF `e2e/harness.ts` left 98 LF lines (a
+  mixed file); a byte count found it and it was converted before the final runs.
+- **Chromium 151 cannot emulate `display-mode`; `Emulation.setSafeAreaInsetsOverride` sets the real `env()`.** The new
+  harness helper `forceStandalone(page, inset)` forces standalone with an init script and proves itself on each use.
+- **The welcome moves up 44 px** (headline 346 -> 302 at inset 0). Figma draws the welcome with its own status bar; worth
+  Teku's eye in the walk.
+- **In a Chrome tab the static `theme-color` `#0358cc` tints the toolbar above a white or black header.** Out of scope;
+  recorded.
+
+- **F1 (Phase B, 18 Dec) — the artwork colour is now pinned.** `status-bar.spec.ts` B5 measures the top row of `/` and
+  `/finance` at 375 and asserts each channel within 1 of `STATUS_BAR_ARTWORK`; the mutation `#1c234e` -> `#1a2351` failed
+  nothing before it and fails B5 now. Test-only: no `src/` file, no baseline. Tolerance 1 because of N2 (one versus two
+  device rows reads half a unit of red). A re-sample that moves a channel by more than 1 is a deliberate act: constant and
+  record change together. Suite 2379.
+
+**Next free: section `2bk`, gap `G111` (proposed in `2bi`, not opened), Teku decision `91`.**

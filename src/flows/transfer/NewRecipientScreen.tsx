@@ -1,4 +1,4 @@
-import { Button, Field, HeaderDefault, OptionList, Select, StatusBar } from '@monarch/design-system'
+import { Button, Field, HeaderDefault, OptionList, Select } from '@monarch/design-system'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAccounts } from '../../accounts/AccountsProvider'
@@ -165,7 +165,6 @@ export function NewRecipientScreen() {
 
   const header = (
     <>
-      <StatusBar mode="Light" time="9:41" />
       <HeaderDefault
         title="New Transfer"
         titleAs="h1"

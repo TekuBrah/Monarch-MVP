@@ -5245,3 +5245,101 @@ export async function finishAnimations(page: Page): Promise<void> {
     })
   })
 }
+
+/* ═════════════════════════════════════════════════════════════════════════
+   GATE 125 — FORCING "INSTALLED" (standalone) MODE, AND A REAL TOP INSET
+   ═════════════════════════════════════════════════════════════════════════
+
+   CHROMIUM 151 CANNOT EMULATE `display-mode` THROUGH CDP (Gate 44, re-measured
+   at Gate 125 Phase A: `Emulation.setEmulatedMedia` accepts the feature and
+   `matchMedia('(display-mode: standalone)')` still reports false). So installed
+   mode is FORCED, the Gate 125 Phase A way:
+     1. before any app script, `matchMedia` answers true for
+        `(display-mode: standalone)` and false for `(display-mode: browser)`, so
+        `useStatusBarColor` runs as it would installed;
+     2. any CSS `@media` rule naming `display-mode: standalone` is rewritten to
+        `all` (and `display-mode: browser` to `not all`), on load and whenever a
+        stylesheet changes. The app ships none since Gate 125; the rewrite stays
+        so a future standalone rule is exercised rather than silently skipped.
+   THE TOP INSET IS THE REAL `env()`: CDP `Emulation.setSafeAreaInsetsOverride`
+   works in Chromium 151 — a probe padded by `env(safe-area-inset-top)` reads it.
+
+   IT IS A STAND-IN, NOT THE PLATFORM, SO IT PROVES ITSELF ON EVERY USE. Call
+   `forceStandalone` before the first navigation; it returns `prove`, which a
+   test calls after every navigation. `prove` asserts the three effects only a
+   working stand-in produces: `matchMedia` reports standalone, the app WROTE the
+   `theme-color` meta (counted by a MutationObserver — a value comparison could
+   not see a write of `#0358cc`, which is the static value and the welcome's
+   brand colour alike), and `env(safe-area-inset-top)` reads the inset asked for.
+*/
+export async function forceStandalone(page: Page, inset: number): Promise<() => Promise<void>> {
+  await page.addInitScript(() => {
+    const real = window.matchMedia.bind(window)
+    window.matchMedia = (q: string) => {
+      if (/display-mode:\s*standalone/.test(q)) return real('all')
+      if (/display-mode:\s*browser/.test(q)) return real('not all')
+      return real(q)
+    }
+    const walk = (rules: CSSRuleList) => {
+      for (const r of Array.from(rules)) {
+        if (r instanceof CSSMediaRule) {
+          const t = r.media.mediaText
+          if (/display-mode:\s*standalone/.test(t)) r.media.mediaText = 'all'
+          else if (/display-mode:\s*browser/.test(t)) r.media.mediaText = 'not all'
+          walk(r.cssRules)
+        } else if ((r as CSSGroupingRule).cssRules) walk((r as CSSGroupingRule).cssRules)
+      }
+    }
+    const rewrite = () => {
+      for (const s of Array.from(document.styleSheets)) {
+        let rules: CSSRuleList
+        try {
+          rules = s.cssRules
+        } catch {
+          continue
+        }
+        walk(rules)
+      }
+    }
+    const w = window as unknown as { __themeColorWrites: number }
+    w.__themeColorWrites = 0
+    const watchMeta = () => {
+      const meta = document.querySelector('meta[name="theme-color"]')
+      if (!meta) return false
+      new MutationObserver((records) => {
+        w.__themeColorWrites += records.length
+      }).observe(meta, { attributes: true, attributeFilter: ['content'] })
+      return true
+    }
+    if (!watchMeta()) document.addEventListener('DOMContentLoaded', watchMeta, { once: true })
+    new MutationObserver(rewrite).observe(document, { subtree: true, childList: true, characterData: true })
+    document.addEventListener('DOMContentLoaded', rewrite)
+  })
+  const cdp = await page.context().newCDPSession(page)
+  await cdp.send('Emulation.setSafeAreaInsetsOverride' as never, { insets: { top: inset, topMax: inset } } as never)
+
+  return async () => {
+    expect(
+      await page.evaluate(() => matchMedia('(display-mode: standalone)').matches),
+      'the stand-in reports standalone',
+    ).toBe(true)
+    await expect
+      .poll(() => page.evaluate(() => (window as unknown as { __themeColorWrites: number }).__themeColorWrites), {
+        message: 'useStatusBarColor wrote the theme-color meta (a standalone-only effect)',
+      })
+      .toBeGreaterThan(0)
+    expect(await topInset(page), 'env(safe-area-inset-top) reads the inset asked for').toBe(inset)
+  }
+}
+
+/** `env(safe-area-inset-top)` as the page resolves it, read off a probe element. */
+export async function topInset(page: Page): Promise<number> {
+  return page.evaluate(() => {
+    const probe = document.createElement('div')
+    probe.style.cssText = 'position:fixed;top:0;left:0;padding-top:env(safe-area-inset-top,0px);visibility:hidden'
+    document.body.appendChild(probe)
+    const v = parseFloat(getComputedStyle(probe).paddingTop)
+    probe.remove()
+    return v
+  })
+}

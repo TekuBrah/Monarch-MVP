@@ -336,16 +336,19 @@ test('T10 a tab switch that rewrites its entry does not move focus', async ({ pa
 
 test('T11 a forward push starts at the top; Back keeps the restored offset', async ({ page }) => {
   await gotoRoute(page, '/', 'light')
-  const explore = page.getByRole('link', { name: 'Explore' })
-  await explore.scrollIntoViewIfNeeded()
+  // Gate 125: with no drawn status bar Home is 44 px shorter at the top, so the
+  // Explore link (y 767-783) is in view at 375 x 812. The Academy band's tile
+  // below it (y 805-897) still sits below the fold and still pushes a route.
+  const tile = page.getByRole('button', { name: 'Track Spending' })
+  await tile.scrollIntoViewIfNeeded()
   const offset = await page.evaluate(() => window.scrollY)
-  expect(offset, 'the Explore link sits below the fold').toBeGreaterThan(0)
-  await explore.tap()
-  await expectHeading(page, 'Monarch Academy')
+  expect(offset, 'the Track Spending tile sits below the fold').toBeGreaterThan(0)
+  await tile.tap()
+  await expectHeading(page, 'Finance')
   expect(await page.evaluate(() => window.scrollY)).toBe(0)
   await page.goBack()
   await expect(page).toHaveURL(/\/$/)
-  await expectHeld(page, explore)
+  await expectHeld(page, tile)
   expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
 })
 

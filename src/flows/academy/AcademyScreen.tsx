@@ -10,7 +10,6 @@ import {
   Icon,
   ProgressBar,
   ProgressIcon,
-  StatusBar,
   Tabs,
   ToggleChip,
 } from '@monarch/design-system'
@@ -102,7 +101,6 @@ export function AcademyScreen() {
 
   return (
     <div className="mvp-academy">
-      <StatusBar mode="Light" time="9:41" />
       <HeaderDefault title="Monarch Academy" titleAs="h1" hasSubtitle={false} onBack={back} />
 
       <div className="mvp-academy__tabs">

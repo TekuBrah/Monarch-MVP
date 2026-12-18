@@ -3,7 +3,6 @@ import {
   CardDataDisplay,
   HeaderDefault,
   InlineMessage,
-  StatusBar,
   ToastMobile,
 } from '@monarch/design-system'
 import { useCallback, useState } from 'react'
@@ -120,7 +119,6 @@ export function CommitmentDetailScreen() {
 
   return (
     <div className="mvp-commitment-detail">
-      <StatusBar mode="Light" time="9:41" />
       {/* `hasSubtitle={false}` IS LOAD-BEARING: `HeaderDefault` defaults it to
           true with the literal "Subtitle" - the omitted-prop trap this repo has
           now hit six times. Figma draws no action on the right of this header,

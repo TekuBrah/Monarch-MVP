@@ -136,171 +136,59 @@ html[data-theme='dark'] {
 
 /*
   ================================================================
-  STANDALONE (INSTALLED PWA) — ONE REAL STATUS BAR, NOT TWO
+  NO FAKE STATUS BAR (Gate 125) — THE PLATFORM DRAWS IT
   ================================================================
 
-  THE DEFECT. This app draws its OWN status bar: DS `StatusBar`, a fake
-  9:41 with fake signal, wifi and battery glyphs. In a browser tab that is
-  a design device and it is correct — the tab has browser chrome above it
-  and no system bar of its own. Installed to the home screen on Android the
-  app runs standalone, the PHONE's status bar is present, and the two stack:
-  a real clock above a fake one.
+  THE STANDARD (R125-6): a screen never draws OS chrome. The platform draws
+  the status bar, and the app reserves exactly what the platform reports —
+  `env(safe-area-inset-top)`, no more and no less. That reserve is the shell's
+  (`AppShell.css`, keyed on `ChromeConfig.statusBar`); `HeaderBg` and the
+  welcome pad their own content where their surface reaches y=0.
 
-  DETECTED BY `display-mode`, NEVER BY USER AGENT. `(display-mode:
-  standalone)` is the platform telling us how it launched the app. A UA
-  sniff would be guessing at the same question from a string that says
-  nothing about launch mode, and would be wrong for every browser tab on a
-  phone — which is the case that must NOT change.
+  IT SUPERSEDES GATE 44-B's "KEEP THE TAB'S PROPORTIONS". Gate 44-B hid the
+  DS `StatusBar` in standalone and kept its box as a spacer with
+  `min-height: env(safe-area-inset-top)`, so the header kept the browser
+  tab's proportions. Those proportions included Figma's drawn 44px 9:41 row,
+  which no real screen has: since DS Gate 46 the box was a fixed 44, so an
+  installed Android app showed a 44px blank band above every header, and a
+  phone tab showed a fake 9:41 under the real clock. Gate 125 removed the
+  15 in-flow `StatusBar` renders and passes `statusBar="system"` to
+  `HeaderBg` (DS v2.21.0), and this file's old standalone block went with
+  them: its `.mn-status-bar` rules matched nothing, and its
+  `:not(:has(.mn-status-bar))` padding would have added the inset a second
+  time on Home and Finance once no `.mn-status-bar` existed there.
 
-  NOTHING BELOW APPLIES IN A BROWSER TAB. The whole block is inside the
-  media query, so the browser-tab rendering is byte-for-byte what it was —
-  and the harness never matches it, which is why this change is predicted
-  to move zero baselines.
-
-  ---------------------------------------------------------------
-  1 · THE FAKE BAR BECOMES A SPACER RATHER THAN DISAPPEARING
-  ---------------------------------------------------------------
-
-  `display: none` was the obvious spelling and it is wrong, because the
-  element does TWO jobs and only one of them is fake. It draws fake OS
-  chrome, and it RESERVES THE HEIGHT that OS chrome occupies. Remove it
-  outright and `HoldingDetailScreen`, which renders `StatusBar` in flow
-  above a `HeaderDefault`, pulls its title up underneath the phone's real
-  clock.
-
-  So the glyphs go and the box stays. `visibility: hidden` removes the
-  painting and keeps the box exactly.
-
-  THE BOX IS `max(natural height, inset)`, AND GATE 44 SHIPPED ONLY THE
-  SECOND HALF. It set `height: env(safe-area-inset-top)` outright, which is
-  right where the platform grants the region and CATASTROPHIC where it does
-  not: Android Chrome in `display: standalone` paints the status strip
-  ITSELF from the manifest `theme_color` and hands the app only the viewport
-  below it, so the inset is 0, the bar collapsed to 0, and the whole header
-  collapsed with it. Measured at 375, both HeaderBg screens: header 90 -> 50,
-  greeting y=52 -> y=12. `HoldingDetailScreen` collapsed the same way, its
-  `HeaderDefault` moving y=40 -> y=0.
-
-  `min-height` AND NO `height` IS THE WHOLE FIX, AND IT COSTS NO LITERAL.
-  A `min-height` floors the box at the height the bar naturally occupies —
-  the DS's own `padding: 8px 16px` around a 24px line box, i.e. 40 — and
-  raises it to the inset when the inset is larger. That is `max(natural,
-  inset)` written with no invented number, no new token and no second
-  literal to drift out of step with the DS's padding. `padding: 0`,
-  `min-height: 0` and `overflow: hidden` all went with it: they existed only
-  to stop the glyphs overflowing a box shrunk below its content, and nothing
-  is shrunk below its content any more (nor could it paint if it were —
-  `visibility: hidden`).
-
-  Measured after, at 375: inset 0 -> bar 40, header 90, greeting y=52 —
-  BYTE-IDENTICAL to the browser tab; inset 47 -> bar 47, header 97, greeting
-  y=59. The browser-tab render cannot move at all, because the whole block
-  is inside the media query and no tab matches it.
-
-  IT FLOORS AT THE APP'S 40, NOT AT FIGMA'S 44, DELIBERATELY. `Header/bg`
-  fixes its status row at h=44 and its content row at h=50 where the DS hugs
-  both (40 and 32), so Figma's component is 112 tall where this app's is 90.
-  That 22px divergence is real, is DS-side, and is registered as G18 — it is
-  NOT corrected here, because correcting it would move every baseline on
-  five screens and this rule must leave the browser tab untouched.
-
-  THE SAME RULE THEREFORE SERVES BOTH SHAPES, which is why it is one rule
-  and not two:
-    - inside `HeaderBg` (Homepage, Finance) the bar sits in
-      `.mn-header-bg__content`, a flex column stacked OVER the artwork —
-      so shrinking it lets the header's own background artwork rise to
-      y=0, i.e. up beneath the real status bar, which is the effect Figma's
-      `Header/bg` draws;
-    - in `HoldingDetailScreen` the bar sits in ordinary flow on the page
-      surface, so it simply reserves the right height and the header below
-      it clears the real bar.
-
-  `env(safe-area-inset-top)` AND NOT A HARDCODED HEIGHT, because the value
-  is a device fact — notch, punch-hole, and Android's own bar height all
-  differ — and the platform is the only thing that knows it.
-  `viewport-fit=cover` in `index.html` is what exposes it; without that
-  meta the function resolves to 0 everywhere and this silently reserves
-  nothing.
-
-  IT IS CORRECT IN BOTH ANDROID MODES, and Gate 44 claimed that while only
-  one of them worked. Where Chrome draws its own `theme_color` strip above
-  the viewport the inset is 0 and the bar holds its natural 40, so the
-  header keeps the proportions the browser tab has. Where the app runs
-  edge-to-edge the inset is real, the box grows to it, and the artwork
-  extends beneath the system glyphs.
-
-  ANDROID GRANTS THE FIRST MODE AND NOT THE SECOND — measured against the
-  documentation at Gate 44-B, not assumed. `theme_color`'s alpha channel is
-  ignored ("In most environments, theme_color cannot be transparent" —
-  MDN), Chrome's own edge-to-edge work extends the viewport into the
-  BOTTOM gesture bar only ("From Chrome 135, the viewport is allowed to
-  extend into Android's gesture navigation bar"), and a standalone PWA
-  "keeps the status bar visible" as Chrome's own strip. So on Android the
-  inset is 0, `::before` below is INERT, and the visual continuity has to
-  come from the strip's colour instead — see `useStatusBarColor`.
+  What Gate 44-B established about the PLATFORM still holds and is recorded
+  in `useStatusBarColor.ts`: Android grants a standalone PWA no top inset, so
+  the strip's colour is the only continuity available, and that colour
+  follows what each route puts at y=0.
 
   ---------------------------------------------------------------
-  2 · THE LEGIBILITY SCRIM OVER THE ARTWORK
+  THE LEGIBILITY SCRIM OVER THE ARTWORK — NOW OUTSIDE THE MEDIA QUERY
   ---------------------------------------------------------------
 
-  Once the artwork reaches y=0 the phone's own white status glyphs sit on
-  an arbitrary photograph, which is exactly the problem `HeaderBg`'s own
-  `--compact` scrim exists to solve one row lower. Figma's `Header/bg`
-  binds `surface/Overlay/default` for it; that is
-  `--mapped-surface-overlay-default`, and it is MAPPED rather than alias
-  or raw, so it is the tier interactive and overlay values are supposed to
-  come from. Measured on the pinned DS: declared at BOTH `:root` and
-  `[data-theme="dark"]` with the SAME value, so it needs no dark-theme
-  handling of its own.
+  Where a platform does run the viewport under its bar, its white glyphs sit
+  on `HeaderBg`'s photograph. Figma's `Header/bg` binds
+  `surface/Overlay/default` there; that is `--mapped-surface-overlay-default`,
+  declared with the same value at `:root` and `[data-theme="dark"]`.
 
-  A PSEUDO-ELEMENT, BECAUSE THE CONSUMER CANNOT ADD A CHILD. `HeaderBg`
-  renders its own subtree and exposes no slot above the status bar, so
-  `::before` is the only way to put a layer inside its stacking context
-  without reaching into DS markup. It takes z-index 1 — above
-  `.mn-header-bg__background` (0) and below `.mn-header-bg__content` (2) —
-  which are the DS's own layer numbers, so it scrims the artwork without
-  dimming the greeting, avatar or notify bell.
+  A PSEUDO-ELEMENT, BECAUSE THE CONSUMER CANNOT ADD A CHILD. It takes z-index
+  1 — above `.mn-header-bg__background` (0) and below `.mn-header-bg__content`
+  (2), the DS's own layer numbers — so it dims the artwork, not the greeting.
 
-  IT IS SCOPED TO `.mn-header-bg` AND NOT TO THE VIEWPORT. The scrim exists
-  to keep white glyphs legible over ARTWORK; the three `ComingSoon` routes
-  have no artwork and sit on the page surface, where a dark band under the
-  clock would be a defect rather than a fix.
-
-  ---------------------------------------------------------------
-  3 · THE SCREENS THAT HAVE NO STATUS BAR AT ALL
-  ---------------------------------------------------------------
-
-  `/transfer`, `/more` and `/steward` render a bare `ComingSoon` with no
-  `StatusBar` anywhere, so rule 1 has nothing to resize and their content
-  would start at y=0 under the real clock. They take the reserve directly.
-
-  `:has()` IS WHAT KEEPS THIS FROM DOUBLE-COUNTING. Applying the padding
-  unconditionally would add the inset a second time on every screen that
-  already reserves it through its own status bar. The selector asks the
-  only question that matters — does this screen reserve the inset already —
-  rather than listing routes, so a future screen is covered by what it
-  renders instead of by someone remembering to add it here.
+  IT IS SIZED TO THE INSET, SO IT IS 0 TALL WHEREVER THERE IS NO INSET (every
+  tab, every Android install, the harness) and needs no media query. Scoped
+  to `.mn-header-bg`: the page-surface routes have no artwork to dim.
 */
-@media (display-mode: standalone) {
-  .mn-status-bar {
-    visibility: hidden;
-    min-height: env(safe-area-inset-top, 0px);
-  }
-
-  .mn-header-bg::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    right: 0;
-    left: 0;
-    z-index: 1;
-    height: env(safe-area-inset-top, 0px);
-    background: var(--mapped-surface-overlay-default);
-  }
-
-  .mvp-shell__main:not(:has(.mn-status-bar)) {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
+.mn-header-bg::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 1;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--mapped-surface-overlay-default);
 }
 
 body {

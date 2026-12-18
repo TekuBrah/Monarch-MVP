@@ -3,7 +3,6 @@ import {
   HeaderDefault,
   Icon,
   Modal,
-  StatusBar,
 } from '@monarch/design-system'
 import { useId, useState, useSyncExternalStore } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -95,7 +94,6 @@ export function SettingsScreen() {
 
   return (
     <div className="mvp-settings">
-      <StatusBar mode="Light" time="9:41" />
       {/* `hasSubtitle={false}` IS LOAD-BEARING: `HeaderDefault` defaults it to
           true with the literal "Subtitle" (the omitted-prop trap). */}
       <HeaderDefault title="Settings" titleAs="h1" hasSubtitle={false} onBack={back} />

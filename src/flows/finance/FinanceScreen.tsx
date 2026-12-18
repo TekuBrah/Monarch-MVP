@@ -76,15 +76,17 @@ export function FinanceScreen() {
     <div className="mvp-finance">
       {/*
         `HeaderBg variant="compact"` — verified against DS source rather than
-        assumed from the name: it renders the status bar, an avatar, a centred
-        title and a notification button with its dot badge, over a background
-        slot and a scrim. That is node-for-node what Figma's 112-tall `Header`
-        draws on this screen.
+        assumed from the name: it renders an avatar, a centred title and a
+        notification button with its dot badge, over a background slot and a
+        scrim. Figma's 112-tall `Header` draws the same nodes under a drawn 44px
+        status row; `statusBar="system"` (DS v2.21.0, Gate 125 R125-1) draws no
+        status row, so the header is 68 at inset 0 and the real status bar sits
+        above it.
 
         The banner and avatar are the SAME two logical slots the Homepage uses,
         resolved through `src/config/media.ts` (Gate 1). Wired here as well as
         on the Homepage on purpose: this header's background box measures
-        identically (viewport × 90), and the two were already documented as
+        identically (viewport × 68 since Gate 125), and the two were already documented as
         sharing one stand-in fill, so one slot serves both and the two headers
         still "cannot drift apart". The gradient class rides along on the `<img>`
         as its load-failure fallback.
@@ -102,7 +104,7 @@ export function FinanceScreen() {
         headingTarget="title"
         avatarName={PROFILE.firstName}
         avatarSrc={mediaUrl(PROFILE.photoSlot)}
-        statusBarTime="9:41"
+        statusBar="system"
         hasNotification
         onAvatarClick={openSettings}
         avatarAriaLabel="Settings"

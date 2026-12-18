@@ -3308,6 +3308,11 @@ walk is **26** states.
 
 ### Standalone (installed PWA) — one real status bar, not two
 
+**⚠ SUPERSEDED AT GATE 125 (17 Dec 2026, R125-6) — read this subsection as history.** The app no
+longer draws the DS `StatusBar` on any route, in a tab or installed: the platform draws the status bar and the shell
+reserves exactly `env(safe-area-inset-top)`. The `@media (display-mode: standalone)` block described here is gone; the
+`.mn-header-bg::before` scrim survives, outside the media query. See "No fake status bar (Gate 125)".
+
 Installed to an Android home screen the app ran standalone and drew TWO status
 bars: the phone's real one, and the DS `StatusBar`'s fake 9:41 underneath it.
 
@@ -3481,6 +3486,12 @@ ruled on at Gate 31, and `TRANSACTION_CATEGORIES`, still exported with zero
 consumers.
 
 ## The Android status strip, and `Header/bg`'s vertical spec (Gate 44-B)
+
+**⚠ PARTLY SUPERSEDED AT GATE 125 (17 Dec 2026, R125-6).** What this section established about the
+PLATFORM still holds: Android grants a standalone PWA no top inset, so the strip's colour, per route, is the only
+continuity (`useStatusBarColor`). What it KEPT is gone: the hidden fake bar's box as a spacer, "the tab's proportions",
+and the 40 px (44 px since DS Gate 46) floor. No screen draws a status bar, and the reserve is exactly the inset. The
+artwork colour `#1a2351` was re-sampled on the 68 px header to `#1c234e`. See "No fake status bar (Gate 125)".
 
 Gate 44's standalone CSS was correct in colour, correct in mechanism and
 **wrong about what the platform grants**. Two changes, one branch, and they are
@@ -22121,3 +22132,219 @@ effect, so both read the same offset on every probed path).
 4. **A header Back goes back** when there is an entry to go back to; only a first entry replaces itself.
 
 **Next free: section `2bj`, gap `G111` (proposed in `2bi`, not opened), Teku decision `91`.**
+
+## No fake status bar — the header sits under the real one, and the DS v2.21.0 re-pin (Gate 125)
+
+The pin moved `v2.20.0` (`ddd03642…`) -> **`v2.21.0`** (`dee225bf3d8f5aed941209a0380274ae0431681a`), installed by name.
+There is no MVP Gate 124 or 126: DS Gate 124 shipped v2.20.0 (Gate 123's re-pin) and DS Gate 126 shipped v2.21.0
+(`HeaderBg statusBar?: 'fake' | 'system'`, for this gate). **The re-pin alone moved 0 baselines** (Phase A2, census:
+2254 passed in 93.3 min, 0 `writing actual`, digest `d0edb538…bc74` before and after). **|WALK| stays 170, `ROUTES` 38,
+`OVERLAY_STATES` 111, `STORE_STATES` 12; baselines 680 -> 680 (676 changed, 0 added, 0 deleted); tests 2254 -> 2379 in
+60 files** (2378 at Phase A2; Phase B's F1 fix adds B5, see "F1 — the colour is now pinned" below). No schema change (stays 6), no stored field, no `seedFingerprint` change: no tester is reset. `lint:tokens`
+scans **155** files (no file entered `src/`) with the same **5** exemptions. Phase A (Opus, 16 Dec) investigated and
+probed it (`D:\Claude\_handoffs\gate125-phaseA\`); Phase A2 (Opus, 16–17 Dec) built the final prototype on v2.21.0 in a
+census and minted the baselines (`D:\Claude\_handoffs\gate125-phaseA2\`). **Teku does every git write.** Register `2bj`
+carries the rulings, the closure of G110 and the findings.
+
+### What was wrong
+
+Every route but `/more` drew the DS `StatusBar` — Figma's drawn 44 px "9:41" row — as if it were part of the screen:
+fifteen in-flow renders above a `HeaderDefault`, and `HeaderBg`'s own status row on `/` and `/finance`. In a phone's
+Chrome tab that is a fake clock under the real one. Installed on Android, Gate 44-B hid its glyphs and kept its box as a
+spacer (`min-height: env(safe-area-inset-top)`, which bites only above the DS's fixed 44 px since DS Gate 46), so Teku's
+phone showed **a 44 px blank band above every header** — and 44 px of artwork above the greeting on Home and Finance.
+Phase A measured it in four contexts (`gate125-phaseA\out\table-before.md`): header top 44 on all 35 `HeaderDefault`
+routes in a tab and installed; 47 only where an inset existed.
+
+### THE STANDARD (R125-6): a screen never draws OS chrome
+
+**The platform draws the status bar; the app reserves exactly what the platform reports — `env(safe-area-inset-top)`,
+no more and no less.** No route renders `StatusBar`; `HeaderBg` takes `statusBar="system"`. A new screen gets the
+reserve from the shell for free if its surface is the page's, or declares a surface that reaches y=0 and pads itself.
+`e2e/status-bar.spec.ts` B1 fails on any `.mn-status-bar` in the DOM and on any header that does not start at the inset.
+
+**It supersedes Gate 44-B's "keep the tab's proportions".** Gate 44-B was right about the platform (Android grants a
+standalone PWA no top inset, so the strip's colour is the only continuity) and wrong about the reference: the tab's
+proportions included a drawn device status bar no real screen has. Those platform facts are still recorded in
+`useStatusBarColor.ts`. The Gate 44 and Gate 44-B sections above carry dated "superseded" notes.
+
+**THE DS `StatusBar` COMPONENT STAYS** (R125-1): the DS showcase renders it, and a presentation device (a bezel frame)
+may draw one. The app no longer does.
+
+### The rulings (the review thread, 16 Dec 2026, under Teku's delegation; overturnable)
+
+| | ruling | as built |
+|---|---|---|
+| R125-1 | No fake status bar anywhere in the app | the 15 in-flow `<StatusBar>` renders and their imports deleted (13 files); Home and Finance pass `statusBar="system"`, `statusBarTime` gone |
+| R125-2 | The top reserve is exactly `env(safe-area-inset-top)`, applied by the shell, keyed on `ChromeConfig.statusBar` | `.mvp-shell__main:not(.mvp-shell__main--surface-to-top) { padding-top: env(safe-area-inset-top, 0px) }` (`AppShell.css`); `AppShell` adds `--surface-to-top` when the surface is `'artwork'` or `'brand'` |
+| R125-3 | `HeaderBg` without its status row: 68 tall at inset 0, row at inset + 8 | DS v2.21.0 does it (`calc(env(top, 0px) + var(--brand-scale-200))`); 112 -> 68 |
+| R125-4 | The DS change first | DS Gate 126, v2.21.0 |
+| R125-5 | Keep `apple-mobile-web-app-status-bar-style` = `default` | unchanged (`index.html:55`): an installed iPhone has content below the system bar, inset 0 |
+| R125-6 | The standard above; record it; mark Gate 44-B superseded; replace the stale `index.css` comment | done |
+| R125-7 | G110 closes; re-sample the artwork strip colour at 375 | `#1a2351` -> **`#1c234e`** (below) |
+| — | The old standalone block in `index.css` goes; the `.mn-header-bg::before` scrim moves out of the media query | done; the scrim is 0 tall wherever there is no inset |
+
+### Where the reserve lives — three surfaces, one axis
+
+| `ChromeConfig.statusBar` | routes | who pads |
+|---|---|---|
+| `'page'` | 35 `HeaderDefault` routes, `/more`, `/welcome`'s steps | the shell: `.mvp-shell__main` `padding-top: env(top)` |
+| `'artwork'` | `/`, `/finance` | `HeaderBg` itself (DS); the artwork reaches y=0 |
+| `'brand'` | `/welcome`'s first screen (computed in `AppShell`) | `.mvp-welcome` `padding-top: env(top)`; the gradient reaches y=0 |
+
+**Not `:has(.mn-header-bg)`**: `chrome.ts` already declares the axis per route and its own header says not to infer it
+from what a screen renders. **Not on each header**: that is needed only if headers become sticky (out of scope).
+
+**The old standalone block would have added the inset twice.** Its `.mvp-shell__main:not(:has(.mn-status-bar))` padding
+padded `/more` only while every other route rendered a `StatusBar`; with none left it would pad Home and Finance too,
+on top of `HeaderBg`'s own. The block and its `.mn-status-bar` rules (which now match nothing) are gone.
+
+**The welcome moves up 44 px** (headline 346 -> 302 at inset 0): its gradient already reached y=0 and its logo's 96 px
+top padding now starts at 0. Figma draws the welcome with its own status bar.
+
+### The artwork strip colour, re-sampled (R125-7)
+
+Gate 44-B's method on the new 68 px header: `.mn-header-bg__content` hidden, animations finished, the top CSS row
+captured at DPR 2 and averaged. Identical on `/` and `/finance`:
+
+| viewport | mean | |
+|---|---|---|
+| **375** | rgb(28, 35, 78) | **`#1c234e`** — shipped; Figma authors at 375 |
+| 430 | rgb(29, 37, 81) | `#1d2551` |
+
+Against `#1a2351` = rgb(26, 35, 81): 2, 0 and 3 per channel. The row spans rgb(20, 10, 16) .. rgb(142, 142, 168); white
+on the mean is 15.00:1 (14.97 at Gate 44-B). Still a `token-exempt` literal in `useStatusBarColor.ts` — a pixel out of a
+photograph. The constant stays unexported: exporting it would pull `ThemeProvider.tsx` into the e2e project (no `jsx`
+setting), so `status-bar.spec.ts` reads it from the source by regex.
+
+**N2 (Phase B, 18 Dec): the figure depends on how many device rows are averaged.** Over the whole top CSS row at DPR 2
+(750 x 2 device pixels) the mean is (28.518, 34.782, 77.814), which rounds to `#1d234e`; the one-device-row sample behind
+the constant (750 pixels) reads rgb(28, 35, 78). Half a unit of red; white contrast 15.00 against about 14.97. The 430
+figure reproduces over both: (28.84, 36.62, 81.28) -> `#1d2551`. The constant stays `#1c234e` (R125-7), and B5's
+tolerance is 1 per channel, not 0, because of it.
+
+### Forcing standalone in a test — `forceStandalone(page, inset)` (`e2e/harness.ts`)
+
+Chromium 151 rejects `Emulation.setEmulatedMedia` for `display-mode` (Gate 44's finding, re-measured by Phase A), but
+**`Emulation.setSafeAreaInsetsOverride` sets the real `env()`**. The helper:
+
+- an init script answers `matchMedia('(display-mode: standalone)')` true (and `browser` false), so `useStatusBarColor`
+  runs; rewrites every CSS `@media (display-mode: standalone)` rule to `all` on load and on every stylesheet change; and
+  counts attribute writes to `meta[name="theme-color"]` into `window.__themeColorWrites`;
+- CDP `Emulation.setSafeAreaInsetsOverride({ insets: { top, topMax } })` for the inset;
+- it returns `prove()`, which a test calls after its first navigation: `matchMedia` standalone is true, the meta was
+  WRITTEN (polled `> 0`), and `env(safe-area-inset-top)` reads the inset asked for (`topInset(page)`).
+
+**It is a stand-in, not the platform**, so it proves itself on each use. **The write counter is load-bearing for the
+`'brand'` case**: `--brand-blue-600` and the static meta are the same `#0358cc`, so the colour alone cannot tell a
+standalone write from the untouched tag.
+
+### Tests
+
+**`e2e/status-bar.spec.ts`, 125 tests (124 at Phase A2; B5 added by the F1 fix), no baseline:**
+
+| test | asserts | count |
+|---|---|---|
+| N1 (Node) | every route has a surface; only `/` and `/finance` are `'artwork'`; `/welcome` is `'page'` in `chrome.ts` and its first step resolves to `'brand'` | 1 |
+| B1 | per route (the 38 `ROUTES` + `/welcome [step:country]`) and per context (tab; installed, inset 0; installed, inset 47): no `.mn-status-bar` anywhere; the shell pads exactly the inset; the header starts at the inset. On `/` and `/finance`: header top 0, height inset + 68, row at inset + 8, the scrim exactly the inset. On `/welcome`: welcome top 0, padding = inset | 117 |
+| B2 | installed `theme-color` per surface: artwork = the re-sampled constant; `/settings` light `#ffffff`, dark `#000000`; the welcome `--brand-blue-600` | 4 |
+| B3 | in a tab the meta stays `#0358cc` on `/`, `/finance`, `/settings` | 1 |
+| B4 | at inset 47 the scrim is 47 tall at top 0 in the overlay colour, above the artwork and below the content | 1 |
+| B5 | the artwork strip colour is the photograph's top row at 375: measured, not read from the constant (F1) | 1 |
+
+**`route-focus.spec.ts` T11 — the one existing test changed, its precondition only.** It asserted "the Explore link sits
+below the fold" on `/`; with Home's header 44 px shorter the link is in view at 375 × 812 (measured: y 767–783). It now
+taps the Academy band's **Track Spending** tile (y 805–897, below the fold) and expects the **Finance** heading, held over
+400 ms. The meaning is unchanged: a push from below the fold scrolls the new screen to the top.
+
+**F1 — the colour is now pinned (Phase B, 18 Dec 2026).** Phase B found that `STATUS_BAR_ARTWORK` was pinned by no test:
+B2 read its expectation from `useStatusBarColor.ts` by regex, so it proved an artwork route WRITES the constant, never that
+the constant is RIGHT. The mutation `'#1c234e'` -> `'#1a2351'` (the Gate 44-B value) passed all 124 tests of the file, and
+nothing else in the suite reads the value; the header had already once changed under the photograph and left the constant
+stale until it was re-sampled by hand. **B5** (`e2e/status-bar.spec.ts`, after B4) re-derives it the way R125-7 measured
+it: at 375 x 812 in a tab, light, for `/` and then `/finance`, `.mn-header-bg__content` hidden (exactly one such element
+is asserted first), the top CSS row captured at DPR 2 (750 x 2 device pixels, asserted from the PNG header), decoded with
+`node:zlib` and the five scanline filters (no new dependency), and the mean per channel asserted within **1** of the
+constant's, with a message naming the route, the channel, the mean and the constant. **The tolerance is 1, not 0, because
+of N2:** the two-device-row mean reads (28.518, 34.782, 77.814) on `/` and (28.516, 34.771, 77.741) on `/finance` against
+(28, 35, 78), within 0.52 on every channel. It is not to be widened, and a re-sample that moves any channel by more than 1
+is a deliberate act: update the constant and the record together. **No file under `src/`, `public/` or the DS changed and
+no baseline moved.** Proofs (real repo, one test each, an assertion at `status-bar.spec.ts:358`, restored by held bytes
+and re-passed): a syntax-error control refused and a comment-only control passed; **P10** `#1a2351` fails (mean red
+28.518, 2.518 out); `#1c234f` fails (mean blue 77.814, 1.186 out, so the tolerance is tight); the clip moved to y = 30
+fails (mean red 31.603, 3.603 out). **Two survivors, both equivalent mutants, probed:** removing the hide leaves the top
+row byte-identical to the hidden capture on both routes (the greeting row starts at y = 8, so row 0 never touches the
+content), and removing `finishAnimations` changes nothing because `document.getAnimations()` is empty after `gotoRoute`
+on both routes; both remain in the test because they are R125-7's method. Three runs of the file: 125 passed each. One full
+`npm run test:e2e`: **2379 passed** (1.6 h), npm exit 0, 0 `writing actual`, 680 PNGs, digest unchanged
+(`ba4b28b4…6206`). Suite 2378 -> **2379** in 60 files.
+
+### Baselines and attribution
+
+**676 changed, 0 added, 0 deleted** — every walk state but `/more`'s four, which draw no header and were already at the
+top; predicted by name before the pre-mint run (`PREDICTION.md`) and exact: the pre-mint run failed 676 by pixel diff,
+the same names, and passed 1702, with 0 `writing actual`. Minted with an exact, escaped, end-anchored title list (676,
+`--list` dry run, no `/more`). Digest after the mint: `ba4b28b411c9fe02eecbb8a6cd8f74e175d70ba6fc7be646a38f76ebfcc76206` (standing command; the 4 `more-*` files byte-identical, the other 676 all changed, 0 added, 0 deleted).
+
+**Two full runs on the final census tree: 2378 passed / 0 failed each** (5,513 s and 5,545 s), Playwright exit 0, 0
+`writing actual`, 680 PNGs, the digest above before and after both. **Mutation smoke test** (one test each, an
+assertion at the named line, restored and re-passed): a `<StatusBar>` put back on `HoldingDetailScreen`, the shell
+padding removed, and a 44 px floor put back each fail `status-bar.spec.ts` B1; a syntax-error control was refused and
+a comment-only control passed. The three clean runs and the full mutation set are Phase B's.
+
+Per pixel (`classify-dirs.mjs`, old vs new by full name; a pixel is explained if it equals the old capture at y+44 —
+content that moved up — at y+0 — fixed chrome — or at y+Δh / y+Δh/2 — a full-page capture's bottom-anchored or centred
+chrome):
+
+| | pixels |
+|---|---|
+| identical under one of those offsets | **98.73 %** |
+| within 8 per channel (antialiasing re-rastered at the new offset) | **0.81 %** |
+| unexplained | **0.47 %** (56 % of it in the top 70 rows) |
+
+The same three figures Phase A measured on its v2.20.0 simulation, to the hundredth. The unexplained pixels lie in three
+places, each read on the images (`gate125-phaseA2\out\crops\`):
+
+1. **The top 70 rows of the `HeaderBg` captures** (Home, Finance and every tab and overlay on them): the photo header
+   112 -> 68 re-crops the artwork (`object-fit: cover`) and the row moves 52 -> 8. Intended.
+2. **Where moved content meets fixed chrome**: a centred modal stays in the viewport while the page behind it moved
+   (Settings' reset: content crossing the card's top edge, and the strip below 812 that a full-page capture leaves
+   undimmed); the toast, the FAB and the nav fade over content 44 px higher (a goal deleted); a bottom sheet's top edge
+   over a page that moved (the review sheet). Intended.
+3. **Specks under ~100 px** on drill-downs (antialiased edges over 8 per channel). None visible at 1:1.
+
+**Heights:** 360 captures are 44 px shorter (content taller than the viewport); 290 stay 812 (content fits; the 44 px
+returns at the bottom as page surface); 26 shrink by 8–29 px (a page that overflowed by less than 44 now fits). None grew.
+
+**All 169 families were opened** on old-beside-new contact sheets (`gate125-phaseA2\out\sheets-families\`, 29 sheets,
+375 light where it exists): every header's top edge is at y=0, no 9:41 remains, Home and Finance show the photo to the
+top edge with the row just below it, and nothing at the top is clipped or overlapped.
+
+### Findings
+
+- **`npm audit` now reports 6** (2 moderate, 4 high) after `npm ci`, where Gate 120 recorded 5. Hygiene round, with the
+  `react-router` patch.
+- **N1 (Phase B, 18 Dec): the split in the line above is wrong; the total stands.** `npm audit` reports **6 = 2 moderate,
+  3 high, 1 critical** (high: `js-yaml`, `react-router`, `source-map-js`; moderate: `react-router-dom`, `semver`; critical:
+  `vite`). Re-run at the F1 fix on the same tree: `{moderate: 2, high: 3, critical: 1, total: 6}`. Same hygiene item.
+- **`e2e/harness.ts` is CRLF**; Phase A2's first append left its 98 new lines LF (a mixed file), found by a byte count
+  and converted before the final runs. Count line endings by bytes, not with `grep -c $'\r'`. Two of its comments still
+  describe the fake bar
+  (`gotoRoute`'s note that 09:41 agrees with the `StatusBar` time, and the pointer park's `.mn-status-bar` on Home and
+  Finance); left for the hygiene round (R125-8, proposed).
+- **Vite answers a `?raw` request in two forms**: as a JS string export, or, for a module it already holds, with the file
+  text verbatim. A preflight that reads only the first form reports a false "served differs from disk"; Phase A2's did,
+  on three app files, until it read both (then all five matched). Compare served modules in both forms.
+- **The 676 alternations of the mint's `-g` exceed the Windows command line**, so the title list was loaded from a file
+  through a census-only config (`pw-mint.config.ts`), still exact and end-anchored, dry-run first.
+- **N4 (Phase B, 18 Dec):** `useStatusBarColor.ts`'s "SEAM IS SOFTENED" paragraph still quotes Gate 44-B's row span
+  "rgb(0,8,20) to rgb(159,148,177)" beside the Gate 125 figures (rgb(20, 10, 16) .. rgb(142, 142, 168), above). History,
+  not wrong, but it now sits next to the new numbers. Left for the hygiene round with R125-8; no `src/` change here.
+
+### Deliberately not in scope
+
+The DS `StatusBar` component itself (it stays); `black-translucent` (R125-5); per-route `theme-color` in a tab (the static
+`#0358cc` still tints Chrome's toolbar above a white or black header); UI-3 (strip transparency, native packaging); a
+sticky header owning its own inset; G111; the `react-router` patch and `npm audit`; any seed, schema or DS change.
+
+**Next free: section `2bk`, gap `G111` (proposed in `2bi`, not opened), Teku decision `91`.**
