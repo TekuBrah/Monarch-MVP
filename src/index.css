@@ -317,7 +317,7 @@ body {
   THE SCROLL HALF IS NOT SEPARABLE FROM THE PADDING HALF. On a scroll
   container with `scroll-snap-align: start` children, the snapport defaults
   to the scrollport, so a snapped child aligns to the PADDING-BOX edge and
-  the declared inset is consumed — measured on the Smart Insights carousel:
+  the declared inset is consumed — measured on the Insights carousel:
   `scrollLeft` settled at 16 with the first card at viewport x=0, and forcing
   `scrollLeft = 0` re-snapped it straight back. `scroll-padding-left` insets
   the snapport so the padding survives a snap. Ship the padding without it

@@ -17,7 +17,8 @@ import { PROFILE } from './profile'
  * Copy follows the decisions, not the frames, where they differ — each change is
  * listed in the Gate 109 record: "Smart budgets" -> "Budgets" (49), "Safety &
  * Smart Support" -> "Safety & Support" (49), Title Case for every tile label
- * (55), "Short courses" and no leading bullet on a course line (50).
+ * (55), "Short courses" and no leading bullet on a course line (50); and, since
+ * Gate 127, "Smart Insights" -> "Insights" (61, R127-7).
  */
 
 /** Where an Academy control goes. `null` everywhere below means "Coming soon." */
@@ -90,7 +91,7 @@ export const ACADEMY_TILE_GROUPS: AcademyTileGroup[] = [
     variant: 'purple',
     tiles: [
       { id: 'fraud-protection', label: 'Fraud Protection', icon: 'security', destination: null },
-      { id: 'smart-insights', label: 'Smart Insights', icon: 'icon_aiinsights', destination: null },
+      { id: 'smart-insights', label: 'Insights', icon: 'icon_aiinsights', destination: null },
       { id: 'spending-alerts', label: 'Spending Alerts', icon: 'icon_spending_alert', destination: null },
       { id: 'account-controls', label: 'Account Controls', icon: 'manage_accounts', destination: 'settings' },
     ],

@@ -7,9 +7,14 @@ import { Button, Divider, Icon, IconObject, Modal } from '@monarch/design-system
  * A SECOND `Modal` STACKED OVER THE INSIGHT, NOT A SWAP. The frame draws TWO
  * `Modal` nodes: the insight panel is still there, behind a second `Blanket`.
  * That is why the screen holds two booleans rather than one `view` enum, and
- * why the walk state declares `opens: ['Smart insights']` with
- * `dialogs: ['Smart insights', 'Smart Savings Insights']` - the Gate 50-A split
- * for exactly this shape.
+ * why the walk state declares `opens: ['Savings insight']` with
+ * `dialogs: ['Savings insight', 'How this saving was found']` - the Gate 50-A
+ * split for exactly this shape.
+ *
+ * THE WORDS ARE NOT FIGMA'S (Decision 61, R127-1; Gate 127). The frame draws
+ * "Smart Savings Insights" over "How Monarch finds ways to save on bills".
+ * Nothing smart is behind it: one stored offer, and arithmetic on two prices. So
+ * the title names the one saving and the line under it says what was compared.
  *
  * ITS GEOMETRY IS A MODAL for the same reason the insight's is: the inner node
  * is named "Bottom Sheet" and sits at x=16, 343 wide, all corners rounded.
@@ -72,10 +77,10 @@ export function InsightEducationModal({ onClose }: { onClose: () => void }) {
         `ariaLabel` CARRIES THE ACCESSIBLE NAME INSTEAD. `Modal` wires
         `aria-labelledby` to its header heading when there is one and falls back
         to `aria-label`, which is also the order `readOpenDialogs` reads in the
-        harness - so the walk state still names this dialog "Smart Savings
-        Insights" with nothing in the header to read it from.
+        harness - so the walk state still names this dialog "How this saving
+        was found" with nothing in the header to read it from.
       */
-      ariaLabel="Smart Savings Insights"
+      ariaLabel="How this saving was found"
       className="mvp-education-modal"
       footer={
         <Button variant="primary" size="l" label="Got it" onClick={onClose} />
@@ -90,9 +95,9 @@ export function InsightEducationModal({ onClose }: { onClose: () => void }) {
             THE TITLE LIVES HERE, NOT IN THE HEADER - see the `ariaLabel` note
             above. `type-header-h6` is the `header/h6` Figma binds on the node.
           */}
-          <p className="mvp-education__title type-header-h6">Smart Savings Insights</p>
+          <p className="mvp-education__title type-header-h6">How this saving was found</p>
           <p className="mvp-education__subtitle type-body-sm">
-            How Monarch finds ways to save on bills
+            Your current price against the offer's price
           </p>
         </div>
 

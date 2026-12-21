@@ -2797,7 +2797,7 @@ button.mvp-receipt-card:focus-visible {
   hard 200px (the DS declares `width: 200px` and exposes no sizing prop) and
   Figma places two at x=0 and x=208 inside a 343px column: 2 x 200 + 8 = 408.
   The second card is cut off at the frame edge in the file itself — the same
-  disposition the Smart Insights carousel carries (A12 / SYS-9, "intentional
+  disposition the Insights carousel carries (A12 / SYS-9, "intentional
   horizontal scroll").
 
   NO SCROLLBAR RULE HERE, DELIBERATELY. Gate 44 declared the suppression ONCE,
@@ -2819,7 +2819,7 @@ button.mvp-receipt-card:focus-visible {
     A `padding` SHORTHAND HERE WOULD SILENTLY COLLAPSE THE GUTTER. That is Gate
     14's finding in as many words: `.mvp-column--bleed` supplies horizontal
     LONGHANDS, and a shorthand on the adopting element is equal specificity and
-    later in source order, so it wins. The Smart Insights carousel keeps only
+    later in source order, so it wins. The Insights carousel keeps only
     `padding-bottom` of its own for exactly this reason.
 
     NO PADDING RESET IS NEEDED ANYWAY. The UA's 40px indent is

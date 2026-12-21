@@ -212,7 +212,7 @@ test('N9 the Details lines: order, singular and zero forms, and the fixed last l
 const amountField = (page: Page) => page.locator('.mvp-send input[role="combobox"]')
 const transferMoney = (page: Page) => page.locator('.mvp-send__body > .mn-btn--primary')
 const warning = (page: Page) => page.getByRole('dialog', { name: 'High-Risk Transfer' })
-const education = (page: Page) => page.getByRole('dialog', { name: 'Smart Fraud Protection' })
+const education = (page: Page) => page.getByRole('dialog', { name: 'Fraud Protection' })
 const confirm = (page: Page) => page.getByRole('dialog', { name: 'Proceed with high-risk transfer' })
 const review = (page: Page) => page.getByRole('dialog', { name: 'Review transfer' })
 const closeOf = (dialog: Locator) => dialog.locator('.mn-overlay-header__control')

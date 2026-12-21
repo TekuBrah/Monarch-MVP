@@ -114,7 +114,7 @@ test('N1 the 16 tiles, their groups, labels and destinations (Decisions 42, 49, 
     ['Savings Goals', 'finance-plans'],
     ['Automated Savings', 'finance-plans'],
     ['Fraud Protection', null],
-    ['Smart Insights', null],
+    ['Insights', null],
     ['Spending Alerts', null],
     ['Account Controls', 'settings'],
   ])
@@ -124,7 +124,7 @@ test('N1 the 16 tiles, their groups, labels and destinations (Decisions 42, 49, 
     expect(tile, card.id).toBeDefined()
     expect(card.title).toBe(tile!.label)
   }
-  expect(FEATURE_CARDS.map((c) => c.title)).toEqual(['Buy and Sell Stocks', 'Track Spending', 'Smart Insights'])
+  expect(FEATURE_CARDS.map((c) => c.title)).toEqual(['Buy and Sell Stocks', 'Track Spending', 'Insights'])
 })
 
 test('N2 the level table: 0–1 Lv1, 2–3 Lv2, 4–5 Lv3, 6 Lv4 (Decision 45)', () => {
@@ -182,7 +182,7 @@ test('N6 the feature search matches tile labels and group names, ignoring case (
   const shown = (q: string) => filterAcademyTileGroups(ACADEMY_TILE_GROUPS, q).map((g) => [g.label, g.tiles.map((t) => t.label)])
   expect(shown('')).toHaveLength(4)
   expect(shown('  BUDG ')).toEqual([['Plan & Manage', ['Budgets']]])
-  expect(shown('safety')).toEqual([['Safety & Support', ['Fraud Protection', 'Smart Insights', 'Spending Alerts', 'Account Controls']]])
+  expect(shown('safety')).toEqual([['Safety & Support', ['Fraud Protection', 'Insights', 'Spending Alerts', 'Account Controls']]])
   expect(shown('transfers')).toEqual([['Essentials', ['Instant Transfers']], ['Crypto & Assets', ['Crypto Transfers']]])
   expect(shown('zzz')).toEqual([])
 })
@@ -280,7 +280,7 @@ test('B7 Home\'s three tiles do what the App Guide tile does (Decision 43)', asy
   await gotoRoute(page, '/', 'light')
   const home = (label: string) => page.locator('.mvp-home__feature-row button.mn-card-features', { hasText: label })
   await expect(page.locator('.mvp-home__feature-row button.mn-card-features')).toHaveCount(3)
-  for (const label of ['Buy and Sell Stocks', 'Smart Insights']) {
+  for (const label of ['Buy and Sell Stocks', 'Insights']) {
     await home(label).click()
     await expect(notice(page)).toHaveText('Coming soon.')
     await expect(page).toHaveURL(/\/$/)

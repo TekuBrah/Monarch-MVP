@@ -6618,3 +6618,54 @@ in 59 files, 680 baselines (digest `d0edb53860dc7501b77b55147712d2ad34c77fcad38e
   record change together. Suite 2379.
 
 **Next free: section `2bk`, gap `G111` (proposed in `2bi`, not opened), Teku decision `91`.**
+
+## 2bk. Status at MVP Gate 127 (2026-12-18) — honest labels (Decision 61; R127-1 … R127-7); the honesty scan
+
+**Gate 127 applies Decision 61 to the older screens** and adds `e2e/honest-labels.spec.ts`, which holds the standard from now on.
+State at `mvp-gate125` (`7beb28e19c8e2c9f0b62525511c28574f8e1c710`): 2379 tests in 60 files, 680 baselines (digest
+`ba4b28b411c9fe02eecbb8a6cd8f74e175d70ba6fc7be646a38f76ebfcc76206`), schema v6, DS `v2.21.0`, 108 tags. After: 2552 tests in 61
+files, 680 baselines (72 changed, 0 added, 0 deleted; digest `14385a3a37f1ba4aa44f751be82d19d72d5dba13cdff64187c11b8324715e092`), schema v6,
+DS `v2.21.0`. There is no MVP Gate 126. **No gap is opened or closed, so the tally does not move; one gap is proposed (G112).**
+
+### The rulings (the review thread, 18 Dec 2026, under Teku's delegation; overturnable)
+
+| | ruling | as built |
+|---|---|---|
+| R127-1 | The education panel's title and the link that opens it: "How this saving was found"; the line under the title: "Your current price compared with the offer's price", **shortened by Teku on 19 Dec to "Your current price against the offer's price"** (the ruled line needs 346 px and wrapped in the 311 px panel) | `InsightEducationModal.tsx`, `SmartInsightModal.tsx` |
+| R127-2 | The "Ai Image" badge stays. **Teku, 18 Dec 2026: the Bali Trip and Emergency Funds photos are AI-generated.** Allow-list that exact string | the scan's allow-list; `public/media/goals/README.md` |
+| R127-3 | Keep "patterns linked to common scams". "Automated Savings" and "quickly and securely" go to the UI integration round | recorded below |
+| R127-4 | Keep the bulb-and-sparkle glyph (`icon_aiinsights`): drawn; the claim lives in the words | unchanged |
+| R127-5 | The scan: whole allowed strings with a reason each, both spellings of personalised, source strings as well as rendered states | `honest-labels.spec.ts`, 173 tests |
+| R127-6 | G88 stays out; it is the next gate, straight after Gate 127 | G88 stays OPEN |
+| R127-7 | The Academy tile becomes "Insights" | `academy.ts` |
+
+### Proposed
+
+- **G112 (proposed; MVP copy, not a DS gap) — the savings education panel still describes a review that does not happen.**
+  `InsightEducationModal.tsx`: "Monarch reviews your recurring bills to find potential ways you could save", and "What Monarch
+  Checks" lists "Payment frequency (monthly bills)" and "Publicly available promotions". The app holds one typed offer
+  (`offers.ts`) and reads only the plan's price. Drawn copy (`1266:14342`). Decision: rewrite it to what is true, or build it.
+  Numbered G112 because `2bi` already proposes G111 for another item.
+
+### For the UI integration round (R127-3)
+
+- The Academy tile "Automated Savings": auto-save is a stored setting; nothing runs on a schedule.
+- The Transfer sheet's "Transfer money or crypto to others quickly and securely." Onboarding's own copy rule is no "secure".
+
+### G88, measured for its gate
+
+All three Home cards fail (`part1\g88.mjs` in the hand-over): two false, one not computable; the figures are in `CLAUDE.md`,
+Gate 127. Its copy is painted only in the four `index-*` baselines. The app already derives figures that could feed true cards:
+the monthly spending comparison, the commitments due, and the offer's monthly saving.
+
+### Found, and recorded
+
+- **The savings education modal is taller than a short screen, and nothing caps it (G33's family; older than this gate).** Its card
+  is 826 px, unchanged by this gate. At 375 x 667 its ✕ is 59 px above the viewport and "Got it" starts 13 px
+  below it, so neither can be tapped. The receipt viewer and the fraud alert carry the capped workaround
+  (`max-height: 100%`, a scrolling content area); this modal does not. For the UI integration round, or sooner.
+- **Gate 112's 28–32 baselines were 72.** Flow 3's 44 Steward captures show Home's third tile below the sheet.
+- **`spotlight-budgets.png` still shows a drawn "9:41" bar** (a picture of the Budget tab from before Gate 125).
+- **The three recipient photos of Decision 24A are AI-made and carry no label**, where the goal photos do.
+
+**Next free: section `2bl`, gap `G113` (`G111` proposed in `2bi`, `G112` proposed here; neither opened), Teku decision `91`.**

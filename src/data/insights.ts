@@ -1,7 +1,7 @@
 import type { FeatureCard, PromoMessage, SmartInsight } from './types'
 
 /**
- * Homepage_Fiat's editorial blocks: the Smart Insights carousel, the Monarch
+ * Homepage_Fiat's editorial blocks: the Insights carousel, the Monarch
  * Academy promo, and the features-and-education tiles.
  *
  * COLOUR DISCIPLINE (architecture §3.4, inventory §7). Not one hex value
@@ -80,7 +80,8 @@ export const FEATURE_CARDS: FeatureCard[] = [
   },
   {
     id: 'smart-insights',
-    title: 'Smart Insights',
+    // Decision 61 (Gate 127): no "Smart" over a rule or a seed. The id stays.
+    title: 'Insights',
     icon: 'icon_aiinsights',
     variant: 'purple',
   },

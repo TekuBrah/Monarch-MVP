@@ -39,7 +39,7 @@ The Monarch Academy section on the Homepage is built from two things, and
 **neither can take an image**:
 
 **1. `CardFeaturesAndEducation`** — the three DS tiles ("Buy and sell stocks",
-"Track Spending", "Smart Insights"). Its entire prop surface is:
+"Track Spending", "Insights"). Its entire prop surface is:
 
 ```ts
 variant?: 'blue' | 'orange' | 'green' | 'purple' | 'outline'

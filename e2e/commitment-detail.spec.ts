@@ -176,7 +176,7 @@ test('the insight opens from the banner and every figure on it is derived', asyn
   await gotoRoute(page, '/finance/plans/commitments/commitment-internet', 'light')
   await page.locator('.mn-inline-message--ai .mn-btn').click()
 
-  const dialog = page.getByRole('dialog', { name: 'Smart insights' })
+  const dialog = page.getByRole('dialog', { name: 'Savings insight' })
   await expect(dialog).toBeVisible()
 
   await expect(page.locator('.mvp-insight__subtitle')).toHaveText(
@@ -226,11 +226,11 @@ test('the education panel STACKS over the insight, and Got it closes only it', a
         ).trim(),
       ),
     )
-  expect(await names()).toEqual(['Smart insights', 'Smart Savings Insights'])
+  expect(await names()).toEqual(['Savings insight', 'How this saving was found'])
 
   await page.locator('.mn-modal__footer .mn-btn:has-text("Got it")').click()
   // ONLY THE EDUCATION PANEL CLOSES - the insight is still open beneath it.
-  expect(await names()).toEqual(['Smart insights'])
+  expect(await names()).toEqual(['Savings insight'])
 })
 
 test('the four drawn-but-unbuilt controls raise one "Coming soon." toast', async ({ page }) => {

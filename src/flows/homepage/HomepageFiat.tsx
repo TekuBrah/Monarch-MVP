@@ -87,7 +87,7 @@ export function HomepageFiat({
       <section className="mvp-home__section">
         <div className="mvp-column">
           <SectionHeader
-            label="Smart Insights"
+            label="Insights"
             icon="icon_aiinsights"
             linkLabel="See all"
           />
@@ -109,7 +109,7 @@ export function HomepageFiat({
         <div
           className="mvp-home__carousel mvp-column--bleed"
           role="region"
-          aria-label="Smart Insights"
+          aria-label="Insights"
           tabIndex={0}
         >
           {SMART_INSIGHTS.map((insight) => (

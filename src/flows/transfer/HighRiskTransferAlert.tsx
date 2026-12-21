@@ -51,7 +51,9 @@ const NEVERS = [
  * money" with no app code.
  *
  * TITLE-LESS MODALS, NAMED BY `ariaLabel` (R103-5): Figma draws only the ✕ in
- * each header and the words in the body.
+ * each header and the words in the body. The education view's are "Fraud
+ * Protection", not the drawn "Smart Fraud Protection" (Decision 61, Gate 127):
+ * the checks are three fixed rules.
  *
  * THE GEOMETRY IS A MODAL, NOT A SHEET: every card is 343 wide at x=16 with all
  * four corners rounded — Figma's inner node is named "Bottom Sheet", the trap
@@ -138,7 +140,7 @@ function EducationView({ onClose }: { onClose: () => void }) {
     <Modal
       isOpen
       onClose={onClose}
-      ariaLabel="Smart Fraud Protection"
+      ariaLabel="Fraud Protection"
       className="mvp-risk-modal mvp-risk-education-modal"
       footer={<Button variant="primary" size="l" label="Got it" onClick={onClose} />}
     >
@@ -150,7 +152,7 @@ function EducationView({ onClose }: { onClose: () => void }) {
             <img className="mvp-risk-education__shield" src={illustrationUrl('shield.png')} alt="" />
           </span>
           <div className="mvp-risk-education__titles">
-            <p className="mvp-risk-education__title type-header-h6">Smart Fraud Protection</p>
+            <p className="mvp-risk-education__title type-header-h6">Fraud Protection</p>
             <p className="mvp-risk-education__subtitle type-body-sm">How Monarch flags unusual transfers</p>
           </div>
         </div>

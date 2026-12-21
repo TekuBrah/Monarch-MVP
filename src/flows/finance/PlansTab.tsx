@@ -135,7 +135,7 @@ export function PlansTab() {
           `width: 200px` and exposes no sizing prop — and Figma places two of
           them at x=0 and x=208 inside a 343px content column. 2 x 200 + 8 = 408
           against 343, so the second card is cut off at the frame edge in the
-          file itself, exactly as the Smart Insights carousel is (A12 / SYS-9,
+          file itself, exactly as the Insights carousel is (A12 / SYS-9,
           disposition "intentional horizontal scroll").
 
           SO THE 200px IS NOT A DS GAP TO REGISTER. It is the drawn width, and

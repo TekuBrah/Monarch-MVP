@@ -87,7 +87,7 @@ export type Theme = (typeof THEMES)[number]
  *
  *   1. It is the PROPOSED FRAME WIDTH, so when the frame cap lands there is
  *      already a baseline at exactly the width where the cap engages.
- *   2. It KEEPS THE CAROUSEL OVERFLOWING. Measured: the Smart Insights
+ *   2. It KEEPS THE CAROUSEL OVERFLOWING. Measured: the Insights
  *      scroller has scrollWidth 543 against clientWidth 375/390/430, but at
  *      768 it is 768 against 768 — it fits, the snap goes inert, and
  *      `scroll-padding-left` is never exercised. A viewport at or above 768
@@ -2833,7 +2833,7 @@ export const OVERLAY_STATES: WalkState[] = [
       id: 'insight',
       control: '.mn-inline-message--ai .mn-btn:has-text("View")',
       controlLabel: 'View',
-      title: 'Smart insights',
+      title: 'Savings insight',
     },
   },
 
@@ -2850,13 +2850,13 @@ export const OVERLAY_STATES: WalkState[] = [
       id: 'education',
       control: '.mn-inline-message--ai .mn-btn:has-text("View")',
       controlLabel: 'View',
-      title: 'Smart insights',
-      opens: ['Smart insights'],
-      dialogs: ['Smart insights', 'Smart Savings Insights'],
+      title: 'Savings insight',
+      opens: ['Savings insight'],
+      dialogs: ['Savings insight', 'How this saving was found'],
       prepare: [
         {
           control: '.mvp-insight__learn',
-          controlName: 'How Monarch find savings',
+          controlName: 'How this saving was found',
           action: 'click',
           // THE PANEL'S OWN FOOTNOTE, which proves the education modal opened
           // AND that its body rendered - a heading alone would prove only that
@@ -3436,7 +3436,7 @@ export const RISK_ALERT_STATES: WalkState[] = [
       controlLabel: 'Transfer Amount',
       title: 'Transfer Amount',
       opens: [],
-      dialogs: ['Smart Fraud Protection'],
+      dialogs: ['Fraud Protection'],
       settlesOn: '.mvp-send',
       prepare: [
         GUNTHER_FILL,
@@ -3446,7 +3446,7 @@ export const RISK_ALERT_STATES: WalkState[] = [
           controlName: 'How does Monarch detect this?',
           action: 'click',
           settlesOn: '.mvp-risk-education__title',
-          settlesText: 'Smart Fraud Protection',
+          settlesText: 'Fraud Protection',
         },
       ],
     },

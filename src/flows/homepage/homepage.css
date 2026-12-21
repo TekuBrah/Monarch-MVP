@@ -188,7 +188,7 @@
 /* ---------------------------------------------------------------- carousel */
 
 /*
-  A12 / SYS-9 — recorded and LEFT: the third Smart Insights card genuinely
+  A12 / SYS-9 — recorded and LEFT: the third Insights card genuinely
   extends past the 375px frame in Figma, and the disposition is "intentional
   horizontal scroll". So it scrolls; it does not wrap and it does not shrink.
 */
@@ -229,7 +229,7 @@
   KEYBOARD ACCESS — a separate defect from the scrollbar, fixed separately.
 
   The carousel was a plain <div>, so `element.tabIndex` read -1 and a keyboard
-  user could not scroll it AT ALL: the third Smart Insights card was unreachable
+  user could not scroll it AT ALL: the third Insights card was unreachable
   without a pointer. `tabIndex={0}` in the markup makes it a real scroll region,
   which is what gives it browser-native arrow-key, Home/End and Page scrolling —
   and it is why hiding the bar had to come with this rather than before it.

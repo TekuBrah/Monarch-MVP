@@ -22348,3 +22348,109 @@ The DS `StatusBar` component itself (it stays); `black-translucent` (R125-5); pe
 sticky header owning its own inset; G111; the `react-router` patch and `npm audit`; any seed, schema or DS change.
 
 **Next free: section `2bk`, gap `G111` (proposed in `2bi`, not opened), Teku decision `91`.**
+
+## Honest labels — Decision 61 applied, and the honesty scan (Gate 127)
+
+No DS re-pin — **v2.21.0 throughout**. There is no MVP Gate 126 (DS Gate 126 took the number). The older screens still said
+"Smart" over fixed rules and seeded copy; the newer flows (Steward, the fraud alert's body, onboarding) already did not.
+**|WALK| stays 170, `ROUTES` 38, `OVERLAY_STATES` 111, `STORE_STATES` 12; baselines 680 -> 680 (72 changed, 0 added, 0
+deleted); tests 2379 -> 2552 in 61 files.** No schema change (stays 6), no `seedFingerprint` change: no tester is reset.
+`lint:tokens` scans **155** files (no file entered `src/`) with the same **5** exemptions. Phase A (Opus, 18 Dec)
+inventoried every claim, stopped for rulings, then built and minted it in a census (`D:\Claude\_handoffs\gate127-phaseA\`).
+**Teku does every git write.** Register `2bk` carries the rulings and the new gap.
+
+### THE STANDARD (Decision 61): nothing is called "Smart", "AI" or "personalised" unless it literally is
+
+Monarch has no model, no backend and no API key. **`e2e/honest-labels.spec.ts` holds it**, with two scans, because neither
+sees everything:
+
+- **rendered (`W …`, 170 tests, light only):** every walk state's DOM text, every attribute that becomes an accessible name,
+  every field's value and the page title. It sees what a DS component adds and what data composes.
+- **source (`S2`):** every string literal, template piece and JSX text in `src/`, the page title and the manifest. It sees copy
+  no walk state renders: errors, notices, branches the seed never takes.
+
+Whole words, any case, both spellings (`personalised` / `personalized`). **The allow-list holds whole strings, never words**, so an
+allowed sentence cannot hide a new claim beside it. It has three entries, each with its reason in the file:
+
+| allowed string | why |
+|---|---|
+| "Ai Image" | true: Teku confirmed on 18 Dec 2026 that the two goal photographs are AI-generated |
+| the Steward's disclosure ("It isn’t a person or an AI…") | denies the claim (Decision 69) |
+| the Steward's refusal ("I can’t give personalized investment advice…") | denies the claim (Decision 75) |
+
+**A new string with one of those words fails the suite. Adding an allow-list entry is a product decision**: say who ruled and why.
+`S3` fails on an entry nothing prints any more.
+
+### What changed
+
+| was | is | where |
+|---|---|---|
+| Smart Insights | **Insights** | Home's heading, carousel name and tile; the Academy tile (`HomepageFiat.tsx`, `insights.ts`, `academy.ts`) |
+| Smart insights | **Savings insight** | the insight modal's title |
+| How Monarch find savings (a drawn typo) | **How this saving was found** | the link that opens the education panel (R127-1) |
+| Smart Savings Insights | **How this saving was found** | the education panel's heading and name |
+| How Monarch finds ways to save on bills | **Your current price against the offer's price** | the line under it (R127-1, shortened) |
+| Smart Fraud Protection | **Fraud Protection** | the fraud explainer's heading and name |
+
+Identifiers keep their names: `CardSmartInsights`, `SmartInsightModal`, `SMART_INSIGHTS`, the tile id `smart-insights`, the
+`icon_aiinsights` glyph and the DS `ai` tones. Searching "smart" in the Academy or the Steward no longer finds the tile;
+"insights" does.
+
+### The rulings (the review thread, 18 Dec 2026, under Teku's delegation; overturnable)
+
+- **R127-1** the education panel: title, link and subtitle as above. Teku shortened the line on 19 Dec: the ruled "Your current price compared with the offer's price" needs 346 px and wrapped in the 311 px panel. Its body and "What Monarch Checks" list still describe a
+  review that does not happen: register **G112 (proposed)**.
+- **R127-2** the "Ai Image" badge stays; Teku: the photos are AI-generated. Recorded in `public/media/goals/README.md`, which had
+  no provenance.
+- **R127-3** "patterns linked to common scams" is kept (fair wording for fixed rules). "Automated Savings" (the Academy tile;
+  nothing runs on a schedule) and "quickly and securely" (the Transfer sheet) go to the UI integration round.
+- **R127-4** the bulb-and-sparkle glyph stays: a drawn icon; the claim lives in the words.
+- **R127-5** the honesty scan as above.
+- **R127-6** G88 is the next gate, straight after this one (below).
+- **R127-7** the Academy tile follows Home's.
+
+**The badge Decision 61 keeps "(Decision 1 = B)" has no words.** It is Gate 80's education hero, `icon_aiinsights` in the DS `ai`
+gradient badge. "Ai Image" is a different badge, ruled by R127-2.
+
+### G88 is the next gate — Home's three cards are unsupported
+
+Computed over the 254-row seed: "Healthcare spending up 12%" with "- RM 580" is **false** (the last two months have none; the
+highest month ever is RM 313.87); "RM 140.82 left to pay by 31 July" is **false** (no commitment is due in July, and no set of
+them adds to that); "Save 30% … nearby" **cannot be computed** (no grocery offer, no location). This gate renamed the heading
+above them and changed nothing else there.
+
+### Baselines — 72, where Gate 112 estimated 28–32
+
+**44 of the 72 are Steward captures.** Every Steward state opens the sheet over Home, and a full-page capture shows Home's tile
+undimmed below the 812 px sheet. **A change to anything on Home below y=812 moves every `index-steward-*` and `index-transfer-*`
+baseline.** The set was measured, not argued: a crop of each old label was correlated against all 680 committed PNGs at the same
+width and theme (normalised, so a label dimmed by a blanket still matches); every hit scored 1.000, the best non-hit 0.744
+(`part1\find-labels.mjs`). The pre-mint run then failed exactly those 72.
+
+**Per pixel, all 72 changed only on the changed text** (the insight modal also moves its bulb glyph and its link's chevron: both groups
+are centred). Every image keeps its size and nothing reflowed.
+
+**A finding, older than this gate:** the savings education modal has no height cap (G33), so its 826 px card hangs off both ends of a
+short screen. At 375 x 667 its ✕ sits 59 px above the viewport and "Got it" starts 13 px below it, so neither can be tapped; the 16 px
+of scrim beside it and Escape still close it, and Back leaves the whole screen. The receipt viewer and the fraud alert carry the
+capped workaround; this modal does not. Register `2bk`.
+
+### Divergences from Figma (deliberate; Decision 61)
+
+Home and `1266:14274` draw "Smart Insights"; `1266:14341` "Smart insights"; `1266:14342` "Smart Savings Insights" over "How Monarch
+finds ways to save on bills"; `1266:14383` "Smart Fraud Protection". The frames were not re-read at this gate.
+
+### Verification
+
+Phase A, in the census, on the final tree: **two full runs, 2552 passed / 0 failed each** (6,287 s and 6,154 s), 0 `writing actual`,
+680 PNGs at `14385a3a37f1ba4aa44f751be82d19d72d5dba13cdff64187c11b8324715e092` before and after both. A run between them is not
+counted: Windows slept for three hours inside it, and the test in flight timed out in the second it woke. `tsc -b --force`,
+`lint:tokens`, `lint:linkage` and `build:package` pass (entry 6,089,140 bytes, CSS 235,997). **12 of 12 mutations proved**, with a syntax
+error refused and an allow-listed string passing. The three clean runs are Phase B's.
+
+### Deliberately not in scope
+
+G88's figures; the education panel's body (G112, proposed); "Automated Savings" and "securely"; the Spotlight picture's drawn
+"9:41"; the older `Field`s (G103, G104); the UI integration round; the DS round; `npm audit`; any seed, schema, token or DS change.
+
+**Next free: section `2bl`, gap `G113` (`G111` is proposed in `2bi` and `G112` in `2bk`; neither is opened), Teku decision `91`.**

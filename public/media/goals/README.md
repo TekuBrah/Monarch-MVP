@@ -29,6 +29,11 @@ Provenance, so a later session can re-derive them rather than guess:
 The photographs are image FILLS on a nested layer, which that export did not
 rasterise. Use `rawImages`, not `export`.
 
+**BOTH PHOTOGRAPHS ARE AI-GENERATED — Teku, 18 Dec 2026, asked at Gate 127 and answered "Yes, AI-generated".** That
+is what makes the goal screen's "Ai Image" badge true (`imageOrigin: 'ai'` in `src/data/goals.ts`). Until then the
+badge rested on Figma drawing it. If a file is ever replaced by a photograph that is not AI-made, `imageOrigin` must
+change with it (a seed edit, which resets testers' saved data).
+
 ## WHY 600 x 204, AND WHY THAT IS NOT OVERSUPPLY
 
 `.mn-card-goals` is a hard `width: 200px` at every viewport and

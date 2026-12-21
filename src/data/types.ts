@@ -740,7 +740,7 @@ export type Holding =
 // ------------------------------------------------------------- content
 
 /**
- * A Smart Insights card. `titleToken` is a DS token NAME, never a value — the
+ * A Home Insights card. `titleToken` is a DS token NAME, never a value — the
  * card's title colour varies per insight in Figma, and architecture §3.4's
  * resolution 2 is to store the name and let the component compose `var(--…)`.
  */

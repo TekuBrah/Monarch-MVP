@@ -65,7 +65,7 @@ export function SmartInsightModal({
     <Modal
       isOpen
       onClose={onClose}
-      title="Smart insights"
+      title="Savings insight"
       headerIconLeft={<Icon name="icon_aiinsights" size="m" />}
       className="mvp-insight-modal"
       footer={
@@ -134,15 +134,13 @@ export function SmartInsightModal({
         />
 
         {/*
-          "How Monarch find savings" IS TRANSCRIBED AS DRAWN, missing "s" and
-          all. Figma writes it this way on the link and "How Monarch finds ways
-          to save on bills" on the education panel it opens; inventory A4/A7
-          already record the file disagreeing with itself in one Section, and
-          this app's standing treatment is to transcribe rather than silently
-          correct Teku's copy.
+          THE LINK CARRIES THE TITLE OF THE PANEL IT OPENS (R127-1, Gate 127).
+          Figma draws "How Monarch find savings", missing "s" and all, and it
+          was transcribed as drawn until that gate; the panel is now headed "How
+          this saving was found" (Decision 61), so the link says the same.
         */}
         <button type="button" className="mvp-insight__learn" onClick={onLearnMore}>
-          <span className="type-body-sm-semibold">How Monarch find savings</span>
+          <span className="type-body-sm-semibold">How this saving was found</span>
           <Icon name="chevron_right" size="s" />
         </button>
       </div>
