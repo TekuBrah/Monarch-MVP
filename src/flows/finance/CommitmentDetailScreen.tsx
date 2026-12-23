@@ -19,6 +19,7 @@ import {
   offerMonthlySaving,
 } from '../../data/derive'
 import { formatMyr } from '../../data/format'
+import { sampleOfferName } from '../../data/insights'
 import type { Commitment, CommitmentOffer } from '../../data/types'
 import { InsightEducationModal } from './components/InsightEducationModal'
 import { SmartInsightModal } from './components/SmartInsightModal'
@@ -213,7 +214,9 @@ export function CommitmentDetailScreen() {
           onComingSoon={comingSoon}
         />
       ) : null}
-      {offer && isEducationOpen ? <InsightEducationModal onClose={closeEducation} /> : null}
+      {offer && isEducationOpen ? (
+        <InsightEducationModal commitment={commitment} offer={offer} onClose={closeEducation} />
+      ) : null}
 
       {/*
         THE BASE TOAST RULE, WITH NO `--above-chrome` MODIFIER. That modifier
@@ -256,6 +259,9 @@ export const COMING_SOON = 'Coming soon.'
  * own education underlay is the argument for deriving it: that layer prints
  * "Save RM 51/month" beside "RM 600/year", and 51 x 12 is 612.
  *
+ * THE TITLE SAYS "SAMPLE" WHERE FIGMA WRITES "Maxis Promotion Available." (Gate
+ * 128, R128-7): the offer is typed into `offers.ts`, not a real promotion.
+ *
  * IT CARRIES TWO DECIMALS WHERE FIGMA WRITES "RM 50/month". That is this app's
  * standing money divergence - one `formatMyr`, already settled against Figma's
  * "RM 700" on the budget cards and "RM 5040" on the goal drill-down - not a
@@ -273,7 +279,7 @@ function OfferBanner({
   return (
     <InlineMessage
       tone="ai"
-      title={`${offer.provider} Promotion Available.`}
+      title={`${sampleOfferName(offer)}.`}
       actions={
         <Button variant="tertiary" size="m" label="View" onClick={onView} />
       }

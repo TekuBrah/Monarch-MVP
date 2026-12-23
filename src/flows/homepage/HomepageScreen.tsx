@@ -10,7 +10,9 @@ import { HomepageFiat } from './HomepageFiat'
 import { HOME_TAB_STATE_KEY, requestedHomeTab } from './homeTabs'
 import { TRANSFER_TAB_STATE_KEY } from '../transfer/transferTabs'
 import { destinationTarget } from '../academy/academyTabs'
+import { FINANCE_TAB_STATE_KEY } from '../finance/financeTabs'
 import type { AcademyDestination } from '../../data/academy'
+import type { InsightDestination } from '../../data/types'
 import { raiseNotice } from '../../shell/notices'
 import { useScreenTab } from '../../shell/screenTab'
 import './homepage.css'
@@ -93,6 +95,23 @@ export function HomepageScreen() {
     navigate(target.path, { state: target.state })
   }
 
+  // Gate 128 (R128-4): an Insights card opens the screen that shows its figure.
+  // The same mechanism again, so Back lands on this tab.
+  const openInsight = (destination: InsightDestination) => {
+    navigate('/', { replace: true, state: { [HOME_TAB_STATE_KEY]: selected } })
+    switch (destination.screen) {
+      case 'commitment':
+        navigate(`/finance/plans/commitments/${destination.commitmentId}`)
+        return
+      case 'finance-plans':
+        navigate('/finance', { state: { [FINANCE_TAB_STATE_KEY]: 'plans' } })
+        return
+      case 'finance-transactions':
+        navigate('/finance', { state: { [FINANCE_TAB_STATE_KEY]: 'transactions' } })
+        return
+    }
+  }
+
   return (
     <div className="mvp-home">
       {/*
@@ -146,6 +165,7 @@ export function HomepageScreen() {
           onSend={() => openTransfer('bank')}
           onOpenAcademy={openAcademy}
           onOpenDestination={openDestination}
+          onOpenInsight={openInsight}
         />
       )}
       {selected === 'crypto' && <HomepageCrypto onSend={() => openTransfer('crypto')} />}

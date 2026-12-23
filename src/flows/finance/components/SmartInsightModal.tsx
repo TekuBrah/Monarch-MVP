@@ -7,6 +7,7 @@ import {
   offerYearlySaving,
 } from '../../../data/derive'
 import { formatMyr } from '../../../data/format'
+import { sampleOfferName } from '../../../data/insights'
 import type { Commitment, CommitmentOffer } from '../../../data/types'
 
 /**
@@ -31,6 +32,11 @@ import type { Commitment, CommitmentOffer } from '../../../data/types'
  * still reads "Save RM 51/month" while showing "RM 600/year" beside it - two
  * transcribed figures that disagree, since 51 x 12 is 612. Teku's ruling, 30
  * September: the 51 is an error and must not be reconciled back.
+ *
+ * THE OFFER IS A SAMPLE AND SAYS SO (Gate 128). Figma heads the copy "Maxis
+ * Promotion Available" and labels the second price "Suggested". No promotion was
+ * found and nothing chose one: it is one typed record. So the heading is
+ * `sampleOfferName` (R128-7) and the tile reads "Offer" (R128-8).
  *
  * MONEY CARRIES TWO DECIMALS where Figma writes "RM 50/month" and
  * "RM 600/year". The app's standing one-formatter divergence, already settled
@@ -98,7 +104,7 @@ export function SmartInsightModal({
 
         <div className="mvp-insight__headline">
           <p className="mvp-insight__title type-body-m-semibold">
-            {`${offer.provider} Promotion Available`}
+            {sampleOfferName(offer)}
           </p>
           <p className="mvp-insight__subtitle type-body-caption">
             {`Save ${formatMyr(monthly)}/month on your ${commitment.name} bill`}
@@ -114,7 +120,7 @@ export function SmartInsightModal({
           />
           <CardDataDisplay
             sizing="fill"
-            info="Suggested"
+            info="Offer"
             content={offer.provider}
             content2={formatMyr(offer.amount)}
           />

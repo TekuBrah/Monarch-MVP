@@ -9,7 +9,7 @@ import './SectionHeader.css'
  *
  * This is the SYS-3 / F1 A4 fix. In Figma, Fiat's "Transactions" is a raw
  * `text` node (`0:419`) while every comparable header — Crypto's "My Tokens",
- * "Featured Coin", Fiat's "Insights" — is a `Label` instance. One header
+ * "Featured Coin", Fiat's "Smart Insights" — is a `Label` instance. One header
  * escaped the component. Routing all four through here means the escape cannot
  * happen in code: there is no path that renders a section heading as raw text.
  *

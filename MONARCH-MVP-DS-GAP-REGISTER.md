@@ -5975,6 +5975,7 @@ survivor" option was not needed. Bank test: "G76 bank…"; the crypto guard is p
 Home's "Smart Insights" carousel cards are fixed seed copy the ledger does not support (`src/data/insights.ts:22-47`:
 "Healthcare spending up 12% vs last month", "RM 140.82 left to pay by 31 July", "Save 30% … nearby" — none derived from the
 transactions). Renaming the heading (Decision 61, Gate 114) does not fix that; real insights derived from the ledger are a feature.
+*(CLOSED at Gate 128, `2bl`.)*
 
 ### Notes (not entries)
 
@@ -6646,6 +6647,7 @@ DS `v2.21.0`. There is no MVP Gate 126. **No gap is opened or closed, so the tal
   Checks" lists "Payment frequency (monthly bills)" and "Publicly available promotions". The app holds one typed offer
   (`offers.ts`) and reads only the plan's price. Drawn copy (`1266:14342`). Decision: rewrite it to what is true, or build it.
   Numbered G112 because `2bi` already proposes G111 for another item.
+  *(Resolved at Gate 128, R128-6: the copy was rewritten to what is true.)*
 
 ### For the UI integration round (R127-3)
 
@@ -6664,8 +6666,59 @@ the monthly spending comparison, the commitments due, and the offer's monthly sa
   is 826 px, unchanged by this gate. At 375 x 667 its ✕ is 59 px above the viewport and "Got it" starts 13 px
   below it, so neither can be tapped. The receipt viewer and the fraud alert carry the capped workaround
   (`max-height: 100%`, a scrolling content area); this modal does not. For the UI integration round, or sooner.
+  *(R127-8, 19 Dec 2026, placed it in the G88 gate; fixed at Gate 128, R128-9.)*
 - **Gate 112's 28–32 baselines were 72.** Flow 3's 44 Steward captures show Home's third tile below the sheet.
 - **`spotlight-budgets.png` still shows a drawn "9:41" bar** (a picture of the Budget tab from before Gate 125).
 - **The three recipient photos of Decision 24A are AI-made and carry no label**, where the goal photos do.
 
 **Next free: section `2bl`, gap `G113` (`G111` proposed in `2bi`, `G112` proposed here; neither opened), Teku decision `91`.**
+
+## 2bl. Status at MVP Gate 128 (2026-12-22) — honest insights (R128-1 … R128-11); G88 closed, G112 resolved
+
+**Gate 128 makes the insights true and closable on a short phone.** State at `mvp-gate127` (`04d67dbd8b6846ed7430e76c3db5408e7701848f`): 2552 tests
+in 61 files, 680 baselines (digest `14385a3a37f1ba4aa44f751be82d19d72d5dba13cdff64187c11b8324715e092`), schema v6, DS `v2.21.0`, 109 tags. After:
+2574 tests in 62 files, 680 baselines (16 changed, 0 added, 0 deleted; digest `614b510bf170a202da4f381a51310b665b61b2f5ac0ca53e945cb00473e7939f`),
+schema v6, DS `v2.21.0`. **This gate closes one gap (G88) and opens none. The tally moves by one closure.** G112 was proposed in `2bk` and never opened;
+it is resolved here and its number is not reused.
+
+### The rulings (proposed in Phase A Part 1; all eleven accepted by Teku, 22 Dec 2026)
+
+| | ruling | as built |
+|---|---|---|
+| R128-1 | Home card 1 is derived from the stored offer | `homeInsights`, `offer-saving`: "RM 50.00 less" |
+| R128-2 | Card 2 is the monthly total of the commitments, with no due date | `commitments`: "RM 2,055.00" |
+| R128-3 | Card 3 is the Steward's spending comparison, in a neutral colour | `spending`: "RM 686.09 spent" |
+| R128-4 | The links open the Internet commitment, the Plans tab and the Transactions tab; Back returns to Home | `HomepageScreen.openInsight` |
+| R128-5 | "See all" on Insights raises "Coming soon."; the dead one on Transactions goes to the UI integration round | `HomepageFiat.tsx` |
+| R128-6 | The education panel states the comparison and what it leaves out | `savingExplained`, `SAVING_NOT_DONE` |
+| R128-7 | The offer is called a sample in all four places | `sampleOfferName`, card 1, the panel |
+| R128-8 | "Suggested" becomes "Offer" | `SmartInsightModal.tsx` |
+| R128-9 | R103-19's cap on both savings modals, the paragraph margins reset, 2 px under the insight's link | `finance.css` |
+| R128-10 | The scan catches "A.I" and "intelligence" and has a self-test; CSS `content` stays unread | `honest-labels.spec.ts` S1, S4, S5 |
+| R128-11 | Dated notes for R127-8, G112 and the "three clean runs" line | `CLAUDE.md`, `2bb`, `2bk` |
+
+### Closed and resolved
+
+- **G88 — CLOSED.** Home's cards are computed from the user's records.
+- **G112 — RESOLVED (never opened).** The panel describes the comparison that is made, not a review that is not.
+
+### G33 now has three app-side copies
+
+`.mvp-receipt-viewer-modal` and the savings pair (`finance.css`), and `.mvp-risk-modal` (`transfer.css`). **All three are deleted at the re-pin after the DS closes
+G33.** Six modals have needed the cap so far, which argues for G33 going early in the DS round.
+
+### For the DS round
+
+- **`CardSmartInsights` does not reset its `<p>` margin**: the card renders 152 px where Figma draws 112. Fixing it moves 52 MVP captures.
+- **`CardSmartInsights` has no accessible name for its link**: a row of cards reads "View, View".
+
+### For the UI integration round
+
+- Home's Transactions "See all" does nothing.
+- The offer's picture prints "Offer Period: 1 - 31 October 2026", which has passed.
+
+### For the hygiene round
+
+- One shared non-breaking helper instead of two (`insights.ts`, `StewardSheet.tsx`).
+
+**Next free: section `2bm`, gap `G113` (`G111` proposed in `2bi`, not opened), Teku decision `91`.**

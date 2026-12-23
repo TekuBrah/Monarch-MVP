@@ -11,7 +11,8 @@ import { mediaUrl } from '../../config/media'
 import { recentTransactions, transactionHasReceipt } from '../../data/derive'
 import { formatSignedMyr, formatTimestamp } from '../../data/format'
 import { TODAY } from '../../data/today'
-import { ACADEMY_PROMO, FEATURE_CARDS, SMART_INSIGHTS } from '../../data/insights'
+import { ACADEMY_PROMO, FEATURE_CARDS, homeInsights } from '../../data/insights'
+import type { InsightDestination } from '../../data/types'
 import { SectionHeader } from '../../components/SectionHeader'
 import { TransactionMark } from '../../components/TransactionMark'
 import { raiseNotice } from '../../shell/notices'
@@ -34,15 +35,26 @@ export function HomepageFiat({
   onSend,
   onOpenAcademy,
   onOpenDestination,
+  onOpenInsight,
 }: {
   onSend: () => void
   onOpenAcademy: () => void
   onOpenDestination: (destination: AcademyDestination | null) => void
+  onOpenInsight: (destination: InsightDestination) => void
 }) {
-  const { primaryAccount, transactions, receipts } = useAccounts()
+  const { primaryAccount, transactions, receipts, commitments, commitmentOffers } = useAccounts()
 
   // A slice of the one ledger, newest first — not a second hand-authored list.
   const recent = recentTransactions(transactions, 2)
+
+  // Gate 128 (G88): computed from the user's records on every render, so a send
+  // moves the spending card with nothing else to update.
+  const insights = homeInsights({
+    transactions,
+    commitments,
+    offers: commitmentOffers,
+    referenceYear: TODAY.getFullYear(),
+  })
 
   return (
     <div className="mvp-home__body">
@@ -90,6 +102,8 @@ export function HomepageFiat({
             label="Insights"
             icon="icon_aiinsights"
             linkLabel="See all"
+            // R128-5: drawn, with no list behind it to open.
+            onLinkClick={() => raiseNotice('coming-soon')}
           />
         </div>
         {/*
@@ -112,7 +126,7 @@ export function HomepageFiat({
           aria-label="Insights"
           tabIndex={0}
         >
-          {SMART_INSIGHTS.map((insight) => (
+          {insights.map((insight) => (
             <CardSmartInsights
               key={insight.id}
               title={insight.title}
@@ -121,6 +135,7 @@ export function HomepageFiat({
               titleColor={insight.titleToken ? `var(--${insight.titleToken})` : undefined}
               description={insight.description}
               linkLabel={insight.linkLabel}
+              onLinkClick={() => onOpenInsight(insight.destination)}
               icon={
                 insight.icon ? (
                   <Icon name={insight.icon} size="m" />

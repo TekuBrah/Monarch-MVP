@@ -22400,6 +22400,7 @@ Identifiers keep their names: `CardSmartInsights`, `SmartInsightModal`, `SMART_I
 
 - **R127-1** the education panel: title, link and subtitle as above. Teku shortened the line on 19 Dec: the ruled "Your current price compared with the offer's price" needs 346 px and wrapped in the 311 px panel. Its body and "What Monarch Checks" list still describe a
   review that does not happen: register **G112 (proposed)**.
+  *(Rewritten at Gate 128, R128-6.)*
 - **R127-2** the "Ai Image" badge stays; Teku: the photos are AI-generated. Recorded in `public/media/goals/README.md`, which had
   no provenance.
 - **R127-3** "patterns linked to common scams" is kept (fair wording for fixed rules). "Automated Savings" (the Academy tile;
@@ -22418,6 +22419,7 @@ Computed over the 254-row seed: "Healthcare spending up 12%" with "- RM 580" is 
 highest month ever is RM 313.87); "RM 140.82 left to pay by 31 July" is **false** (no commitment is due in July, and no set of
 them adds to that); "Save 30% … nearby" **cannot be computed** (no grocery offer, no location). This gate renamed the heading
 above them and changed nothing else there.
+*(Closed at Gate 128: the three cards are computed.)*
 
 ### Baselines — 72, where Gate 112 estimated 28–32
 
@@ -22434,6 +22436,7 @@ are centred). Every image keeps its size and nothing reflowed.
 short screen. At 375 x 667 its ✕ sits 59 px above the viewport and "Got it" starts 13 px below it, so neither can be tapped; the 16 px
 of scrim beside it and Escape still close it, and Back leaves the whole screen. The receipt viewer and the fraud alert carry the
 capped workaround; this modal does not. Register `2bk`.
+*(R127-8, 19 Dec 2026, placed this in the G88 gate, not the UI round; R127-9 added the insight modal. Both fixed at Gate 128.)*
 
 ### Divergences from Figma (deliberate; Decision 61)
 
@@ -22447,6 +22450,7 @@ Phase A, in the census, on the final tree: **two full runs, 2552 passed / 0 fail
 counted: Windows slept for three hours inside it, and the test in flight timed out in the second it woke. `tsc -b --force`,
 `lint:tokens`, `lint:linkage` and `build:package` pass (entry 6,089,140 bytes, CSS 235,997). **12 of 12 mutations proved**, with a syntax
 error refused and an allow-listed string passing. The three clean runs are Phase B's.
+*(Phase B ran one full suite, by Teku's choice of 21 Dec 2026: 2552 passed / 0 failed.)*
 
 ### Deliberately not in scope
 
@@ -22454,3 +22458,96 @@ G88's figures; the education panel's body (G112, proposed); "Automated Savings" 
 "9:41"; the older `Field`s (G103, G104); the UI integration round; the DS round; `npm audit`; any seed, schema, token or DS change.
 
 **Next free: section `2bl`, gap `G113` (`G111` is proposed in `2bi` and `G112` in `2bk`; neither is opened), Teku decision `91`.**
+
+## Honest insights (Gate 128)
+
+No DS re-pin — **v2.21.0 throughout**. Gate 127 took "Smart" off the insights; this gate makes what they say true, and lets them be closed on
+a short phone. **|WALK| stays 170, `ROUTES` 38, `OVERLAY_STATES` 111, `STORE_STATES` 12; baselines 680 -> 680 (16 changed, 0 added, 0
+deleted); tests 2552 -> 2574 in 62 files.** No schema change (stays 6), no `seedFingerprint` change: no tester is reset. `lint:tokens` scans
+**155** files (no file entered `src/`) with the same **5** exemptions. Phase A (Opus, 22 Dec) investigated every claim, stopped for rulings,
+then built and minted it in a census (`D:\Claude\_handoffs\gate128-phaseA\`). **Teku does every git write.** Register `2bl` carries the
+rulings; **G88 is closed and G112 is resolved.**
+
+### Home's three cards are computed — `homeInsights` (`src/data/insights.ts`)
+
+`SMART_INSIGHTS`, three fixed texts, is gone. Each card keeps the drawn idea and states what a rule over the user's records says. A card with
+nothing behind it is not drawn. All three are pure and pinned in Node.
+
+| card | on the seed | rule | its link |
+|---|---|---|---|
+| `offer-saving` | **RM 50.00 less** / a month with a sample Maxis Internet offer | the first stored offer cheaper than its commitment | View -> that commitment |
+| `commitments` | **RM 2,055.00** / a month across 7 commitments | the monthly commitments added up, in sen; logos and "+5" from the same list | Plan -> the Plans tab |
+| `spending` | **RM 686.09 spent** / 01 Sept - 12 Sept, 27% less than 01 Aug - 12 Aug | `spendingComparison`, the Steward's own | View -> the Transactions tab |
+
+- **The spending card's days come from the newest ledger row** (Decision 65), so they jump when a tester sends money months after the seed ends.
+  A payment on 22 December compares 1–22 December with an empty 1–22 November; the card then prints the total and no percentage. After only a
+  send to a person it reads "RM 0.00 spent", which is true.
+- **The commitments card names no due date.** Figma draws "left to pay by 31 July". Nothing records what has been paid, and every stored due date
+  is in October 2026, so a date would already be wrong on a phone. A yearly commitment is left out, not divided by twelve.
+- **Its title is neutral** (Figma draws red): red over a fall in spending would say the wrong thing (the G97 family).
+- **The card links and "See all" did nothing before this gate.** Each card writes Home's tab into its entry and pushes (Gate 87), so Back lands on
+  Home. "See all" raises "Coming soon." (R128-5). **Home's Transactions "See all" is still dead** — the UI integration round.
+- **Known limits:** a month of RM 10,000 or more, or a rise of 100% or more, takes one more line and the row grows. Not reachable on the seed.
+
+### The offer is a sample, and every surface says so (R128-7)
+
+Monarch holds one offer, typed into `offers.ts`. Its prices are not Maxis's (the genuine artwork said RM 99 to RM 69; ours was edited to match the
+RM 120 / RM 70 ruling), so "Maxis Promotion Available" was untrue about a real company. The banner and the insight say **"Sample Maxis Offer"**
+(`sampleOfferName`), Home's card "a sample Maxis Internet offer", the panel "a sample Maxis offer stored in the demo". The second price tile
+says **"Offer"**, not "Suggested" (R128-8): nothing chose it. The picture is unchanged; it still prints "Offer Period: 1 - 31 October 2026".
+
+**The education panel (G112, R128-6)** no longer says Monarch reviews bills or searches promotions. Its upper list is the comparison itself, from the
+two records (`savingExplained`): your plan, the offer, the difference. The lower list gains the two things the figure leaves out: **contract or switching
+fees** (the seeded plan is under contract to 15 Dec 2026) and **other offers**.
+
+### Both savings cards fit a short phone (R127-8, R127-9, R128-9)
+
+At 375 x 667 the education card ran from −79.5 to 746.5: neither ✕ nor "Got it" could be tapped. Three CSS changes in `finance.css`:
+
+1. **R103-19's cap**, scoped to `.mvp-insight-modal` and `.mvp-education-modal`. The third use of the pair; **all of them go when the DS closes G33.**
+2. **The browser's own paragraph margins, reset.** Every line in both cards is a `<p>`, and none had `margin: 0`: about 200 of the 826 px. The
+   education card is now 674 px (Figma: 673) and the insight 626.
+3. **2 px under the insight's link.** The type hangs 2 px below its 16 px line; in a capped content area that cut the "g" off "found" and made a card
+   that fits scroll. **Gate 103's cure, `overflow: clip`, would cut the letter too. Padding is the cure when the last line is one the user reads.**
+
+At 375 x 667 the insight fits and the education panel scrolls 39 px. **A cap moves 812 px baselines even where the card fits**: a scrolling area redraws its
+text slightly differently (Gate 103's finding again).
+
+### The honesty scan reads more, and is itself tested (R127-10, R128-10)
+
+`honest-labels.spec.ts` catches "A.I" without its last dot and "intelligence" on its own; nothing on screen or in `src/` needed changing for it. **`S4`
+and `S5` test the scanner**: a different claim in each place it reads, and the exact list asserted. Phase B's probe X5 (the scanner stops reading
+attributes and values) used to leave all 173 tests green. **The list in `S4` is written out, never built from `NAMING`**, or a name dropped
+from the scanner would be dropped from its test. The document title is read twice (as `document.title` and as text), so losing one read
+changes nothing. Words painted by CSS `content` are still not read; there are none.
+
+### Baselines and tests
+
+- **16 changed:** `index`, `commitment-internet`, `-insight` and `-education`, each x 375 / 430 x light / dark. Predicted by name; the pre-mint run failed
+  exactly those.
+- **Home's cards do not move the 48 Steward and Transfer-sheet captures.** They sit at y 504–656, behind the opaque sheet; Gate 127's 48 moved for the
+  tile, below y=812. **If a card ever grows taller, all 52 move.**
+- `e2e/insights.spec.ts`, **20 tests, no baseline** (7 in Node, 13 in the browser); `honest-labels.spec.ts` 173 -> 175. One forced edit: `harness.ts`'s settle
+  text. **No test had ever asserted Home's card copy**, which is part of how G88 lasted.
+
+### Verification
+
+- `npx tsc -b --force` 0 errors; `lint:tokens` PASS (155 files, 5 exemptions); `lint:linkage` PASS on `dee225bf3d8f`; `build:package` exit 0 (entry 6,090,760 bytes, CSS 236,413; Gate 127: 6,089,140 / 235,997; 0 `modulepreload`).
+- **Pre-mint, the whole suite with 4 workers: 24 failed / 2550 passed.** The 16 predicted names failed by pixel diff, 0 `writing actual`. **The other 8 were timeouts from the load** (seven visual states at 375 light and one capture-diagnostics test, run while I was copying three census folders on the same disk); run alone they passed 8 of 8. Four workers is too many on this machine.
+- **The mint**, an exact title list (dry run 16): 16 passed; 680 -> 680, exactly the predicted 16 changed. Per pixel, every change is inside the edited text or, on the two modals, the card that moved up when the margins went.
+- **Two full runs on the final tree, 2 workers, nothing else running: 2574 passed / 0 failed each** (3,852 s and 3,923 s), npm exit 0, 0 `writing actual`, 680 PNGs at the digest above before and after both; no sleep events.
+- **Mutations:** a syntax-error control refused and a comment-only control passed; **46 of 46 proved** (D1–D15, L1–L5, T1–T3, C1–C5, Z1–Z2, R1–R15, X5), each one test failing on an assertion, restored byte-identically and re-passed. One first attempt (L1) did not typecheck and was rewritten.
+- Live, 320 x 568 to 430 x 932, light and dark: both cards fit inside the viewport; 0 console errors.
+
+### Found, not fixed
+
+- Home's cards are 152 px tall where Figma draws 112: the DS `CardSmartInsights` does not reset its paragraph's margin either. DS round; it would move 52 captures.
+- Two of the three card links read "View" to a screen reader, and the DS card offers no accessible name for its link. DS round.
+- `insights.ts` and `StewardSheet.tsx` each hold the same three-line non-breaking helper. Hygiene round.
+
+### Deliberately not in scope
+
+G33 itself; the promotion's picture; "Automated Savings" and "securely" (R127-3); the Transactions "See all"; the older `Field`s (G103, G104);
+the UI integration round; the DS round; `npm audit`; any seed, schema, token or DS change.
+
+**Next free: section `2bm`, gap `G113` (`G111` is proposed in `2bi`, not opened), Teku decision `91`.**

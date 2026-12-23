@@ -2862,7 +2862,7 @@ export const OVERLAY_STATES: WalkState[] = [
           // AND that its body rendered - a heading alone would prove only that
           // a second dialog appeared.
           settlesOn: '.mvp-education__footnote',
-          settlesText: 'Monarch suggests and you decide.',
+          settlesText: 'Monarch shows the difference. You decide.',
         },
       ],
     },

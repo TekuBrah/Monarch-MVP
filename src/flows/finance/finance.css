@@ -3178,6 +3178,45 @@ button.mvp-receipt-card:focus-visible {
 }
 
 /*
+  THE SAVINGS INSIGHT AND ITS EDUCATION PANEL CAP TO THE `Modal`'S BOX — Gate 128
+  (R127-8, R127-9, R128-9). The receipt viewer's pair again (`G33`, Gate 51-B;
+  the fraud alert's is in `transfer.css`): the DS `Modal` has no height cap, so a
+  card taller than the screen hangs off BOTH ends. At 375 x 667 the education card
+  ran from -79.5 to 746.5, with its close control and "Got it" both out of reach.
+  Now the content scrolls and the header and the buttons stay (R103-19).
+
+  ⚠ ALL FOUR RULES ARE DELETED AT THE MVP RE-PIN THAT FOLLOWS THE DS ROUND CLOSING
+  G33, with the other two pairs. The two classes go with them: nothing else uses
+  them (`grep -rn "mvp-insight-modal\|mvp-education-modal" src e2e`).
+*/
+.mvp-insight-modal .mn-modal__card,
+.mvp-education-modal .mn-modal__card {
+  max-height: 100%;
+}
+
+.mvp-insight-modal .mn-modal__content,
+.mvp-education-modal .mn-modal__content {
+  min-height: 0;
+  overflow-y: auto;
+}
+
+/*
+  THE BROWSER'S OWN PARAGRAPH MARGINS, RESET (Gate 128). Every line in both cards is
+  a <p>, and the browser gives each 16px above and below that no frame draws: they
+  were about 200 of the education card's 826px. The gaps are the flex gaps below.
+*/
+.mvp-insight__title,
+.mvp-insight__subtitle,
+.mvp-education__title,
+.mvp-education__subtitle,
+.mvp-education__heading,
+.mvp-education__body,
+.mvp-education__group-label,
+.mvp-education__footnote {
+  margin: 0;
+}
+
+/*
   FIGMA CLIPS A 312x175 IMAGE INTO A 311x128 WINDOW (`image 98` at y=-34).
   `aspect-ratio` plus `object-fit: cover` reproduces that crop without the
   negative offset, which would not survive the second viewport.
@@ -3245,7 +3284,9 @@ button.mvp-receipt-card:focus-visible {
   align-items: center;
   justify-content: center;
   gap: var(--spacing-100);
-  padding: 0;
+  /* 2px below: the type's descenders hang 2px under its 16px line, and in the
+     capped content area that cut the "g" and made a card that fits scroll. */
+  padding: 0 0 var(--brand-scale-50);
   border: none;
   background: none;
   color: var(--mapped-text-primary-default);

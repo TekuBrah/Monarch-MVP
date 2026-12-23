@@ -740,9 +740,19 @@ export type Holding =
 // ------------------------------------------------------------- content
 
 /**
- * A Home Insights card. `titleToken` is a DS token NAME, never a value — the
- * card's title colour varies per insight in Figma, and architecture §3.4's
- * resolution 2 is to store the name and let the component compose `var(--…)`.
+ * Where a Home Insights card's link goes (Gate 128, R128-4). A screen that shows
+ * the figure the card states, never a dead end.
+ */
+export type InsightDestination =
+  | { screen: 'commitment'; commitmentId: string }
+  | { screen: 'finance-plans' }
+  | { screen: 'finance-transactions' }
+
+/**
+ * A Home Insights card, COMPUTED by `homeInsights` (Gate 128) — nothing here is
+ * stored. `titleToken` is a DS token NAME, never a value — the card's title
+ * colour varies per insight in Figma, and architecture §3.4's resolution 2 is to
+ * store the name and let the component compose `var(--…)`.
  */
 export interface SmartInsight {
   id: string
@@ -756,6 +766,7 @@ export interface SmartInsight {
   /** Figma renders a "+N" overflow chip after the logos. Derived, not stored. */
   logoOverflow?: number
   linkLabel: string
+  destination: InsightDestination
 }
 
 /** A `card/features and education` tile. `variant` is a DS prop, not a colour. */
@@ -1220,8 +1231,10 @@ export interface Commitment {
 export type CommitmentCadence = 'monthly' | 'yearly'
 
 /**
- * A cheaper plan Monarch has spotted for a commitment — Flow 11's smart
- * insight (`1266:14341`) and the promotion banner beneath the Internet row.
+ * A SAMPLE of a cheaper plan for a commitment — Flow 11's insight
+ * (`1266:14341`) and the promotion banner on the commitment's screen. Typed into
+ * `offers.ts` for the demo; nothing looked for it, and no provider made it, so
+ * every surface that names it says "sample" (Gate 128, R128-7).
  *
  * IT STORES THE OFFER PRICE AND NOTHING ELSE ABOUT THE MONEY. The current
  * price is the COMMITMENT's own `amount`, and both savings figures derive:
@@ -1236,8 +1249,8 @@ export type CommitmentCadence = 'monthly' | 'yearly'
  * print exactly that. Where a frame prints RM 69 or RM 51 the FRAME is the
  * stale party and must not be reconciled back.
  *
- * THERE IS NO `title` FIELD. Both surfaces write "<provider> Promotion
- * Available" from `provider`, so renaming the provider moves both; the
+ * THERE IS NO `title` FIELD. Both surfaces write `sampleOfferName` from
+ * `provider` (`insights.ts`), so renaming the provider moves both; the
  * banner's trailing period and the panel's lack of one are transcribed per
  * surface, because they are two pieces of copy rather than one fact.
  *

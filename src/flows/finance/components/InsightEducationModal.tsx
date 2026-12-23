@@ -1,5 +1,8 @@
 import { Button, Divider, Icon, IconObject, Modal } from '@monarch/design-system'
 
+import { SAVING_NOT_DONE, savingExplained } from '../../../data/insights'
+import type { Commitment, CommitmentOffer } from '../../../data/types'
+
 /**
  * -----------------------------------------------------------------------------
  * FLOW 11 - THE SMART-INSIGHT EDUCATION PANEL, Figma `1266:14342` (Gate 80).
@@ -15,6 +18,12 @@ import { Button, Divider, Icon, IconObject, Modal } from '@monarch/design-system
  * "Smart Savings Insights" over "How Monarch finds ways to save on bills".
  * Nothing smart is behind it: one stored offer, and arithmetic on two prices. So
  * the title names the one saving and the line under it says what was compared.
+ *
+ * THE BODY IS TRUE TOO SINCE GATE 128 (G112, R128-6). The frame says "Monarch
+ * reviews your recurring bills" and lists "Publicly available promotions"; neither
+ * happens. The upper list is now the comparison itself, computed from the two
+ * records, and the lower one names what the figure leaves out: a contract or a
+ * switching fee, and every other offer. The words live in `src/data/insights.ts`.
  *
  * ITS GEOMETRY IS A MODAL for the same reason the insight's is: the inner node
  * is named "Bottom Sheet" and sits at x=16, 343 wide, all corners rounded.
@@ -50,20 +59,17 @@ import { Button, Divider, Icon, IconObject, Modal } from '@monarch/design-system
  * -----------------------------------------------------------------------------
  */
 
-/** What Monarch checks, and what it does not. Transcribed from `1266:14342`. */
-const CHECKS = [
-  'Current plan cost',
-  'Payment frequency (monthly bills)',
-  'Publicly available promotions',
-]
+export function InsightEducationModal({
+  commitment,
+  offer,
+  onClose,
+}: {
+  commitment: Commitment
+  offer: CommitmentOffer
+  onClose: () => void
+}) {
+  const { why, compared } = savingExplained(commitment, offer)
 
-const NEVERS = [
-  'Change your plan automatically',
-  'Share your personal data',
-  'Contact providers on your behalf',
-]
-
-export function InsightEducationModal({ onClose }: { onClose: () => void }) {
   return (
     <Modal
       isOpen
@@ -97,7 +103,7 @@ export function InsightEducationModal({ onClose }: { onClose: () => void }) {
           */}
           <p className="mvp-education__title type-header-h6">How this saving was found</p>
           <p className="mvp-education__subtitle type-body-sm">
-            Your current price against the offer's price
+            Your current price against the offer’s price
           </p>
         </div>
 
@@ -105,20 +111,18 @@ export function InsightEducationModal({ onClose }: { onClose: () => void }) {
 
         <div className="mvp-education__why">
           <p className="mvp-education__heading type-body-m-semibold">
-            Why You’re seeing this alert
+            Why you’re seeing this
           </p>
-          <p className="mvp-education__body type-body-sm">
-            Monarch reviews your recurring bills to find potential ways you could save.
-          </p>
+          <p className="mvp-education__body type-body-sm">{why}</p>
         </div>
 
         <div className="mvp-education__card">
           <div className="mvp-education__group">
             <p className="mvp-education__group-label type-body-caption-medium">
-              What Monarch Checks
+              What Monarch Compared
             </p>
             <ul className="mvp-education__list">
-              {CHECKS.map((item) => (
+              {compared.map((item) => (
                 <li key={item} className="mvp-education__item">
                   <IconObject color="blue" size="xs" shape="square">
                     <Icon name="check" size="xs" />
@@ -136,7 +140,7 @@ export function InsightEducationModal({ onClose }: { onClose: () => void }) {
               What Monarch does NOT do
             </p>
             <ul className="mvp-education__list">
-              {NEVERS.map((item) => (
+              {SAVING_NOT_DONE.map((item) => (
                 <li key={item} className="mvp-education__item">
                   <IconObject color="red" size="xs" shape="square">
                     <Icon name="close" size="xs" />
@@ -149,7 +153,7 @@ export function InsightEducationModal({ onClose }: { onClose: () => void }) {
         </div>
 
         <p className="mvp-education__footnote type-body-caption">
-          Monarch suggests and you decide.
+          Monarch shows the difference. You decide.
         </p>
       </div>
     </Modal>
